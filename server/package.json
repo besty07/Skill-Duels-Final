@@ -1,0 +1,49 @@
+{
+  "name": "@skillduels/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SkillDuels API + realtime match server",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "nodemon --watch src --watch seed --watch data src/index.js",
+    "start": "node src/index.js",
+    "seed": "node seed/seed.js",
+    "seed:reset": "cross-env ALLOW_SEED_RESET=true node seed/seed.js --reset",
+    "test": "npm run test:jest && npm run test:node",
+    "test:jest": "cross-env NODE_ENV=test jest --runInBand --forceExit",
+    "test:node": "cross-env NODE_ENV=test node --test test/",
+    "test:watch": "cross-env NODE_ENV=test jest --runInBand --watch",
+    "lint": "eslint src seed tests test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "eslint": "^8.57.1",
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000,
+    "roots": [
+      "<rootDir>/tests"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup/jest.setup.js"
+    ]
+  }
+}

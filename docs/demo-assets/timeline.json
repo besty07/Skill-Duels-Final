@@ -1,0 +1,381 @@
+{
+  "T0": 1791292783164,
+  "baseUrl": "http://127.0.0.1:5173",
+  "apiUrl": "http://127.0.0.1:4000",
+  "players": {
+    "A": "ada_xjmg",
+    "B": "linus",
+    "admin": "admin"
+  },
+  "pages": {
+    "A": {
+      "createdAt": 0,
+      "video": "A.webm"
+    },
+    "B": {
+      "createdAt": 104,
+      "video": "B.webm"
+    },
+    "C": {
+      "createdAt": 227,
+      "video": "C.webm"
+    }
+  },
+  "marks": [
+    {
+      "t": 228,
+      "label": "A_register_start"
+    },
+    {
+      "t": 5013,
+      "label": "A_registered",
+      "url": "http://127.0.0.1:5173/dashboard"
+    },
+    {
+      "t": 8426,
+      "label": "A_dashboard_seen"
+    },
+    {
+      "t": 8426,
+      "label": "B_login_start"
+    },
+    {
+      "t": 13136,
+      "label": "B_logged_in",
+      "url": "http://127.0.0.1:5173/dashboard"
+    },
+    {
+      "t": 17723,
+      "label": "A_lobby_start"
+    },
+    {
+      "t": 22709,
+      "label": "A_queued"
+    },
+    {
+      "t": 26908,
+      "label": "B_lobby_start"
+    },
+    {
+      "t": 28912,
+      "label": "B_queued"
+    },
+    {
+      "t": 28967,
+      "label": "match_started",
+      "matchUrlA": "http://127.0.0.1:5173/battle/6ac4f58c4c883246a7d7ea97",
+      "matchUrlB": "http://127.0.0.1:5173/battle/6ac4f58c4c883246a7d7ea97"
+    },
+    {
+      "t": 32071,
+      "label": "q1_shown",
+      "text": "Question 1 of 7: Which HTTP status code indicates that the requested resource co",
+      "sameOnB": true
+    },
+    {
+      "t": 36261,
+      "label": "q1_A_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 38795,
+      "label": "q1_scores_after_A",
+      "A": {
+        "me": "136",
+        "opp": "0",
+        "timer": "8.29 seconds remaining10 seconds left."
+      },
+      "B": {
+        "me": "0",
+        "opp": "136",
+        "timer": "8.29 seconds remaining10 seconds left."
+      }
+    },
+    {
+      "t": 41342,
+      "label": "q1_B_answered",
+      "idx": 3,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 42092,
+      "label": "q1_scores",
+      "A": {
+        "me": "136",
+        "opp": "0",
+        "timer": "2.53 seconds remaining"
+      },
+      "B": {
+        "me": "0",
+        "opp": "136",
+        "timer": "2.33 seconds remaining"
+      }
+    },
+    {
+      "t": 44427,
+      "label": "q2_shown",
+      "text": "Question 2 of 7: In JavaScript, what does the expression `\"5\" + 3` evaluate to?",
+      "sameOnB": true
+    },
+    {
+      "t": 46349,
+      "label": "q2_B_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 48858,
+      "label": "q2_scores_after_B",
+      "A": {
+        "me": "136",
+        "opp": "145",
+        "timer": "1616 seconds remaining"
+      },
+      "B": {
+        "me": "145",
+        "opp": "136",
+        "timer": "1616 seconds remaining"
+      }
+    },
+    {
+      "t": 49017,
+      "label": "q2_A_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 49419,
+      "label": "q2_scores",
+      "A": {
+        "me": "274",
+        "opp": "145",
+        "timer": "2.63 seconds remaining"
+      },
+      "B": {
+        "me": "145",
+        "opp": "274",
+        "timer": "2.63 seconds remaining"
+      }
+    },
+    {
+      "t": 52167,
+      "label": "q3_shown",
+      "text": "Question 3 of 7: What is the hexadecimal representation of the decimal number 25",
+      "sameOnB": true
+    },
+    {
+      "t": 52168,
+      "label": "q3_timeout_wait_start",
+      "timer": "3030 seconds remaining"
+    },
+    {
+      "t": 85098,
+      "label": "q3_timed_out_and_advanced",
+      "timer": "3030 seconds remaining"
+    },
+    {
+      "t": 85100,
+      "label": "q4_shown",
+      "text": "Question 4 of 7: A JSON Web Token (JWT) consists of three Base64URL-encoded part",
+      "sameOnB": true
+    },
+    {
+      "t": 86527,
+      "label": "q4_A_answered",
+      "idx": 1,
+      "correct": 1,
+      "knownKey": true
+    },
+    {
+      "t": 87540,
+      "label": "q4_B_answered",
+      "idx": 2,
+      "correct": 1,
+      "knownKey": true
+    },
+    {
+      "t": 87943,
+      "label": "q4_scores",
+      "A": {
+        "me": "421",
+        "opp": "145",
+        "timer": "2.63 seconds remaining"
+      },
+      "B": {
+        "me": "145",
+        "opp": "421",
+        "timer": "2.73 seconds remaining"
+      }
+    },
+    {
+      "t": 90643,
+      "label": "q5_shown",
+      "text": "Question 5 of 7: What does CSS stand for?",
+      "sameOnB": true
+    },
+    {
+      "t": 92190,
+      "label": "q5_A_answered",
+      "idx": 0,
+      "correct": 0,
+      "knownKey": true
+    },
+    {
+      "t": 93507,
+      "label": "q5_B_answered",
+      "idx": 0,
+      "correct": 0,
+      "knownKey": true
+    },
+    {
+      "t": 93911,
+      "label": "q5_scores",
+      "A": {
+        "me": "565",
+        "opp": "285",
+        "timer": "2.63 seconds remaining"
+      },
+      "B": {
+        "me": "285",
+        "opp": "565",
+        "timer": "2.73 seconds remaining"
+      }
+    },
+    {
+      "t": 96492,
+      "label": "q6_shown",
+      "text": "Question 6 of 7: What does the command `git clone <url>` do?",
+      "sameOnB": true
+    },
+    {
+      "t": 98612,
+      "label": "q6_A_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 99886,
+      "label": "q6_B_answered",
+      "idx": 3,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 100290,
+      "label": "q6_scores",
+      "A": {
+        "me": "708",
+        "opp": "285",
+        "timer": "2.63 seconds remaining"
+      },
+      "B": {
+        "me": "285",
+        "opp": "708",
+        "timer": "2.73 seconds remaining"
+      }
+    },
+    {
+      "t": 102894,
+      "label": "q7_shown",
+      "text": "Question 7 of 7: What is the decimal value of the binary number 1011?",
+      "sameOnB": true
+    },
+    {
+      "t": 104778,
+      "label": "q7_A_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 106573,
+      "label": "q7_B_answered",
+      "idx": 2,
+      "correct": 2,
+      "knownKey": true
+    },
+    {
+      "t": 106975,
+      "label": "q7_scores",
+      "A": {
+        "me": "855",
+        "opp": "429",
+        "timer": "2.63 seconds remaining"
+      },
+      "B": {
+        "me": "429",
+        "opp": "855",
+        "timer": "2.73 seconds remaining"
+      }
+    },
+    {
+      "t": 109842,
+      "label": "result_shown",
+      "finishedA": true,
+      "finishedB": true
+    },
+    {
+      "t": 118671,
+      "label": "result_seen"
+    },
+    {
+      "t": 118672,
+      "label": "A_dashboard_after_start"
+    },
+    {
+      "t": 124016,
+      "label": "A_leaderboard_start"
+    },
+    {
+      "t": 129650,
+      "label": "A_leaderboard_weekly"
+    },
+    {
+      "t": 133594,
+      "label": "A_leaderboard_done"
+    },
+    {
+      "t": 133595,
+      "label": "admin_login_start"
+    },
+    {
+      "t": 139277,
+      "label": "admin_logged_in"
+    },
+    {
+      "t": 144078,
+      "label": "admin_panel_open"
+    },
+    {
+      "t": 146270,
+      "label": "admin_question_form_open"
+    },
+    {
+      "t": 160485,
+      "label": "admin_question_saved",
+      "dialogClosed": true,
+      "appearedInList": true,
+      "formError": null
+    },
+    {
+      "t": 164997,
+      "label": "admin_done"
+    },
+    {
+      "t": 164998,
+      "label": "end",
+      "fieldsFilledInsteadOfTyped": 0
+    }
+  ],
+  "notes": [
+    "answer key loaded for 46 questions via admin API",
+    "A chose category via select",
+    "admin will add: Which HTTP method is idempotent by definition: PUT or POST?"
+  ]
+}

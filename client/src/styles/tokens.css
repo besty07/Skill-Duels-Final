@@ -1,0 +1,168 @@
+/* ------------------------------------------------------------------
+   SkillDuels design tokens
+   Theme: "the arena" — warm paper surfaces by day, ink-blue by night,
+   one ember accent for the player, a cool teal for the opponent.
+   ------------------------------------------------------------------ */
+
+:root {
+  /* Type scale (fluid, 12px floor) */
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii — hierarchy, not uniform bubbles */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+  --transition-interactive: var(--duration-fast) var(--ease-out);
+
+  /* Fonts */
+  --font-display: 'Clash Display', 'Satoshi', 'Segoe UI', sans-serif;
+  --font-body: 'Satoshi', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* Layout */
+  --content-narrow: 40rem;
+  --content-default: 64rem;
+  --content-wide: 80rem;
+  --sidebar-width: 15.5rem;
+  --header-height: 4rem;
+
+  color-scheme: light;
+}
+
+:root,
+[data-theme='light'] {
+  --color-bg: #f4f2ec;
+  --color-surface: #fbfaf7;
+  --color-surface-2: #ffffff;
+  --color-surface-offset: #ebe8e0;
+  --color-surface-offset-2: #e2dfd6;
+  --color-surface-dynamic: #d9d5cb;
+  --color-divider: rgba(28, 27, 24, 0.08);
+  --color-border: rgba(28, 27, 24, 0.14);
+  --color-border-strong: rgba(28, 27, 24, 0.28);
+  /* Boundary for form controls and answer buttons: >= 3:1 against surfaces */
+  --color-control-border: rgba(28, 27, 24, 0.56);
+
+  --color-text: #1c1b18;
+  --color-text-muted: #5f5d57;
+  --color-text-faint: #767470;
+  --color-text-inverse: #fbfaf7;
+
+  /* Ember — the player's colour and the only CTA colour */
+  --color-primary: #c2410c;
+  --color-primary-hover: #9a3412;
+  --color-primary-active: #7c2d12;
+  --color-primary-contrast: #ffffff;
+  --color-primary-highlight: #f8dccb;
+  --color-primary-soft: rgba(194, 65, 12, 0.1);
+
+  /* Tide — the opponent's colour */
+  --color-secondary: #0f766e;
+  --color-secondary-hover: #115e59;
+  --color-secondary-contrast: #ffffff;
+  --color-secondary-highlight: #cde9e4;
+  --color-secondary-soft: rgba(15, 118, 110, 0.1);
+
+  --color-success: #3f6212;
+  --color-success-highlight: #dfeccb;
+  --color-success-soft: rgba(63, 98, 18, 0.1);
+  --color-error: #b91c1c;
+  --color-error-highlight: #f7d7d7;
+  --color-error-soft: rgba(185, 28, 28, 0.1);
+  --color-warning: #92400e;
+  --color-warning-highlight: #f6e1c1;
+  --color-gold: #935a05;
+  --color-gold-highlight: #f6e5bd;
+  --color-silver: #5b6270;
+  --color-bronze: #92400e;
+
+  --shadow-sm: 0 1px 2px rgba(40, 36, 28, 0.06);
+  --shadow-md: 0 4px 14px rgba(40, 36, 28, 0.08);
+  --shadow-lg: 0 16px 40px rgba(40, 36, 28, 0.14);
+  --focus-ring: 0 0 0 3px rgba(194, 65, 12, 0.9);
+
+  /* Subtle paper grain for large surfaces */
+  --bg-texture: radial-gradient(rgba(28, 27, 24, 0.045) 1px, transparent 1px);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0f1115;
+  --color-surface: #161a20;
+  --color-surface-2: #1c2129;
+  --color-surface-offset: #222831;
+  --color-surface-offset-2: #2a313b;
+  --color-surface-dynamic: #333b47;
+  --color-divider: rgba(255, 255, 255, 0.06);
+  --color-border: rgba(255, 255, 255, 0.11);
+  --color-border-strong: rgba(255, 255, 255, 0.24);
+  --color-control-border: rgba(255, 255, 255, 0.46);
+
+  --color-text: #e9e7e1;
+  --color-text-muted: #a19f98;
+  --color-text-faint: #8f8d86;
+  --color-text-inverse: #15181d;
+
+  --color-primary: #ff8a4c;
+  --color-primary-hover: #ffa070;
+  --color-primary-active: #f0742f;
+  --color-primary-contrast: #1c1b18;
+  --color-primary-highlight: #4a2a1a;
+  --color-primary-soft: rgba(255, 138, 76, 0.14);
+
+  --color-secondary: #4fd1d9;
+  --color-secondary-hover: #7ae0e6;
+  --color-secondary-contrast: #0f1115;
+  --color-secondary-highlight: #163c40;
+  --color-secondary-soft: rgba(79, 209, 217, 0.14);
+
+  --color-success: #86c34a;
+  --color-success-highlight: #233618;
+  --color-success-soft: rgba(134, 195, 74, 0.14);
+  --color-error: #f87171;
+  --color-error-highlight: #431c1c;
+  --color-error-soft: rgba(248, 113, 113, 0.14);
+  --color-warning: #fbbf24;
+  --color-warning-highlight: #3f2f0c;
+  --color-gold: #f0b23a;
+  --color-gold-highlight: #3f2f0c;
+  --color-silver: #c0c6cf;
+  --color-bronze: #d98b4b;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 3px rgba(255, 138, 76, 0.9);
+
+  --bg-texture: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}

@@ -1,0 +1,106 @@
+# SkillDuels — repository ignore rules
+# Single source of truth for exclusions; also the exclusion list the source ZIP is built from.
+# Goal: the source-only ZIP and any git history must never contain installed
+# dependencies, build output, or secrets (spec NFR-03).
+# Patterns are written from the repo root and cover client/ and server/.
+
+# ---- Dependencies (never ship; reinstall with `npm install`) -------------------
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+.yarn/cache
+.yarn/unplugged
+.yarn/install-state.gz
+
+# ---- Secrets / local environment (NFR-03: credentials, tokens, connection strings) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+id_rsa*
+.npmrc
+.yarnrc
+.yarnrc.yml
+secrets.*
+credentials.*
+service-account*.json
+
+# ---- Build output -------------------------------------------------------------
+dist/
+build/
+out/
+.vite/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# ---- Test / coverage ----------------------------------------------------------
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+.vitest/
+
+# ---- Logs ---------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.seed
+*.pid.lock
+
+# ---- Local databases / runtime data -------------------------------------------
+mongo-data/
+mongodb-data/
+data/db/
+dump/
+*.sqlite
+*.sqlite3
+
+# ---- Editor / OS ----------------------------------------------------------------
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ---- Internal build-process notes. Not product; excluded from the source ZIP.
+# Owner-facing content lives in docs/. ----------------------------------------------
+coordination/
+
+# ---- Packaging artefacts (never commit the release ZIP itself) -------------------
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+release/
+artifacts/
+
+# ---- Stray media. The demo deliverables under docs/demo-assets/ are re-included
+# on purpose (spec §7 lists a demo video); see docs/DELIVERY.md. --------------------
+*.mp4
+*.mov
+*.webm
+*.mkv
+!docs/demo-assets/**
+
+# ---- Misc -----------------------------------------------------------------------
+.eslintcache
+.tmp/
+tmp/
+temp/

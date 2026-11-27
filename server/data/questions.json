@@ -1,0 +1,456 @@
+{
+  "categories": [
+    {
+      "name": "Technical",
+      "slug": "technical",
+      "description": "Programming and computer-science fundamentals: JavaScript, HTTP, Git, data structures and algorithm complexity.",
+      "icon": "💻"
+    },
+    {
+      "name": "Aptitude",
+      "slug": "aptitude",
+      "description": "Quantitative aptitude: percentages, ratios, averages, speed and distance, interest, and work-rate problems.",
+      "icon": "🧮"
+    },
+    {
+      "name": "Logical Reasoning",
+      "slug": "logical",
+      "description": "Logical reasoning: syllogisms, series, coding-decoding, directions, seating arrangements and deduction puzzles.",
+      "icon": "🧩"
+    }
+  ],
+  "questions": [
+    {
+      "category": "technical",
+      "prompt": "Which HTTP status code indicates that the requested resource could not be found on the server?",
+      "options": ["200", "301", "404", "500"],
+      "correctIndex": 2,
+      "explanation": "404 Not Found means the server could not locate the requested resource. 200 means OK, 301 is a permanent redirect, and 500 is an internal server error.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "technical",
+      "prompt": "Which data structure follows the Last-In, First-Out (LIFO) principle?",
+      "options": ["Stack", "Queue", "Linked list", "Hash table"],
+      "correctIndex": 0,
+      "explanation": "A stack removes the most recently added element first (LIFO). A queue is First-In, First-Out; linked lists and hash tables do not impose a LIFO order.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "technical",
+      "prompt": "Which HTML element is used to create a hyperlink to another page?",
+      "options": ["<href>", "<url>", "<link>", "<a>"],
+      "correctIndex": 3,
+      "explanation": "The anchor element <a> with an href attribute creates a hyperlink. <link> references external resources such as stylesheets; <href> and <url> are not HTML elements.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "technical",
+      "prompt": "What does CSS stand for?",
+      "options": ["Cascading Style Sheets", "Computer Style Sheets", "Creative Styling System", "Coded Style Syntax"],
+      "correctIndex": 0,
+      "explanation": "CSS stands for Cascading Style Sheets. 'Cascading' refers to the rules that decide which style wins when several rules apply to the same element.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "technical",
+      "prompt": "What does the command `git clone <url>` do?",
+      "options": [
+        "Combines two branches into one",
+        "Discards all uncommitted local changes",
+        "Creates a local copy of a remote repository",
+        "Uploads local commits to the remote repository"
+      ],
+      "correctIndex": 2,
+      "explanation": "git clone downloads a remote repository, including its full history, into a new local directory. Merging is done with git merge, discarding changes with git restore/checkout, and uploading with git push.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "technical",
+      "prompt": "What is the worst-case time complexity of binary search on a sorted array of n elements?",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+      "correctIndex": 1,
+      "explanation": "Each comparison halves the remaining search range, so at most about log2(n) comparisons are needed. That is O(log n).",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "technical",
+      "prompt": "In JavaScript, what does the expression `\"5\" + 3` evaluate to?",
+      "options": ["8", "NaN", "\"53\"", "A TypeError is thrown"],
+      "correctIndex": 2,
+      "explanation": "When either operand of + is a string, JavaScript converts the other operand to a string and concatenates, giving \"53\". (With - the operands would be converted to numbers instead: \"5\" - 3 is 2.)",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "technical",
+      "prompt": "In JavaScript, what does `[1, 2, 3].map(x => x * 2)` return?",
+      "options": ["12", "[1, 2, 3]", "undefined", "[2, 4, 6]"],
+      "correctIndex": 3,
+      "explanation": "map creates a new array by applying the callback to every element: 1 -> 2, 2 -> 4, 3 -> 6. The original array is not modified.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "technical",
+      "prompt": "Which TCP port does HTTPS use by default?",
+      "options": ["443", "465", "8080", "8443"],
+      "correctIndex": 0,
+      "explanation": "HTTPS uses port 443 by default (plain HTTP uses 80). 465 is used for SMTP over TLS, while 8080 and 8443 are common alternative ports that must be specified explicitly in the URL.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "technical",
+      "prompt": "In JavaScript, what does the strict equality operator `===` compare?",
+      "options": [
+        "Reference identity only",
+        "Value only, after converting both operands to the same type",
+        "Whether both operands are truthy",
+        "Both value and type, without performing type coercion"
+      ],
+      "correctIndex": 3,
+      "explanation": "=== returns true only when both operands have the same type and the same value; unlike ==, it never coerces types. For example, 5 === \"5\" is false while 5 == \"5\" is true.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "technical",
+      "prompt": "What is the decimal value of the binary number 1011?",
+      "options": ["9", "10", "11", "13"],
+      "correctIndex": 2,
+      "explanation": "Reading the bits from left to right: 1x8 + 0x4 + 1x2 + 1x1 = 8 + 0 + 2 + 1 = 11.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "technical",
+      "prompt": "What is the hexadecimal representation of the decimal number 255?",
+      "options": ["0xF5", "0xFF", "0x100", "0x255"],
+      "correctIndex": 1,
+      "explanation": "255 = 15x16 + 15, and the hex digit for 15 is F, so 255 is 0xFF. 0x100 is 256, 0xF5 is 245, and 0x255 is 597.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "technical",
+      "prompt": "A JSON Web Token (JWT) consists of three Base64URL-encoded parts separated by dots. What are they?",
+      "options": [
+        "Issuer, subject, and audience",
+        "Header, payload, and signature",
+        "Username, password, and token",
+        "Public key, private key, and hash"
+      ],
+      "correctIndex": 1,
+      "explanation": "A JWT has the form header.payload.signature. The header describes the signing algorithm, the payload holds claims (such as issuer and subject), and the signature lets the server verify that the token has not been tampered with.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "technical",
+      "prompt": "What is the worst-case time complexity of the quicksort algorithm?",
+      "options": ["O(log n)", "O(n)", "O(n log n)", "O(n^2)"],
+      "correctIndex": 3,
+      "explanation": "If the pivot is always the smallest or largest element (for example an already sorted array with a naive pivot choice), each partition removes only one element, giving n levels of O(n) work: O(n^2). The average case is O(n log n).",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "technical",
+      "prompt": "In JavaScript, what does `console.log(0.1 + 0.2 === 0.3)` print?",
+      "options": ["true", "false", "undefined", "NaN"],
+      "correctIndex": 1,
+      "explanation": "Binary floating-point numbers cannot represent 0.1, 0.2 or 0.3 exactly; 0.1 + 0.2 evaluates to 0.30000000000000004, which is not strictly equal to 0.3, so the result is false.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+
+    {
+      "category": "aptitude",
+      "prompt": "What is 15% of 200?",
+      "options": ["20", "25", "30", "35"],
+      "correctIndex": 2,
+      "explanation": "15% of 200 = 0.15 x 200 = 30.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "A train travels 120 km in 2 hours. What is its average speed?",
+      "options": ["40 km/h", "60 km/h", "80 km/h", "240 km/h"],
+      "correctIndex": 1,
+      "explanation": "Average speed = distance / time = 120 km / 2 h = 60 km/h.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "What is the average (arithmetic mean) of 4, 8, 15 and 21?",
+      "options": ["12", "13", "16", "24"],
+      "correctIndex": 0,
+      "explanation": "Sum = 4 + 8 + 15 + 21 = 48. Average = 48 / 4 = 12.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "A pen costs $12 and a notebook costs three times as much as the pen. What is the total cost of one pen and one notebook?",
+      "options": ["$15", "$36", "$39", "$48"],
+      "correctIndex": 3,
+      "explanation": "Notebook = 3 x 12 = $36. Total = 12 + 36 = $48.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "What is the next number in the sequence 3, 6, 12, 24, ...?",
+      "options": ["30", "36", "48", "54"],
+      "correctIndex": 2,
+      "explanation": "Each term is double the previous one: 3, 6, 12, 24, so the next term is 24 x 2 = 48.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "A shopkeeper buys an item for $80 and sells it for $100. What is the profit percentage?",
+      "options": ["20%", "25%", "30%", "40%"],
+      "correctIndex": 1,
+      "explanation": "Profit = 100 - 80 = $20. Profit % = (20 / 80) x 100 = 25%. Profit percentage is always calculated on the cost price, not the selling price.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "In a class of 40 students, the ratio of boys to girls is 3 : 2. How many girls are in the class?",
+      "options": ["16", "20", "24", "32"],
+      "correctIndex": 0,
+      "explanation": "Total parts = 3 + 2 = 5, so one part = 40 / 5 = 8 students. Girls = 2 x 8 = 16 (and boys = 3 x 8 = 24).",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "What is the simple interest earned on $5,000 at 6% per year for 3 years?",
+      "options": ["$300", "$450", "$600", "$900"],
+      "correctIndex": 3,
+      "explanation": "Simple interest = principal x rate x time = 5000 x 0.06 x 3 = $900 (that is $300 per year for 3 years).",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "A can complete a task in 10 days and B can complete the same task in 15 days. Working together, how many days will they take to complete it?",
+      "options": ["5", "6", "8", "12.5"],
+      "correctIndex": 1,
+      "explanation": "In one day A does 1/10 and B does 1/15 of the task. Together: 1/10 + 1/15 = 3/30 + 2/30 = 5/30 = 1/6 of the task per day, so they finish in 6 days.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "When a number is increased by 20%, the result is 72. What is the original number?",
+      "options": ["52", "57.6", "60", "64"],
+      "correctIndex": 2,
+      "explanation": "Original x 1.2 = 72, so the original number = 72 / 1.2 = 60. (Subtracting 20% of 72 gives 57.6, which is a common mistake.)",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "A car travels the first 60 km at 30 km/h and the next 60 km at 60 km/h. What is its average speed for the whole journey?",
+      "options": ["40 km/h", "42 km/h", "45 km/h", "48 km/h"],
+      "correctIndex": 0,
+      "explanation": "Time taken = 60/30 + 60/60 = 2 + 1 = 3 hours. Average speed = total distance / total time = 120 / 3 = 40 km/h (not the simple average of the two speeds, 45 km/h).",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "What is the compound interest earned on $1,000 at 10% per year for 2 years, compounded annually?",
+      "options": ["$200", "$210", "$220", "$221"],
+      "correctIndex": 1,
+      "explanation": "Year 1: 1000 x 1.10 = 1100. Year 2: 1100 x 1.10 = 1210. Compound interest = 1210 - 1000 = $210 (simple interest would be only $200).",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "The average age of 5 people is 20 years. When a sixth person joins, the average age becomes 22 years. How old is the sixth person?",
+      "options": ["22", "28", "30", "32"],
+      "correctIndex": 3,
+      "explanation": "Total age before = 5 x 20 = 100. Total age after = 6 x 22 = 132. The sixth person is 132 - 100 = 32 years old.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "Two numbers are in the ratio 5 : 7 and their sum is 96. What is the larger number?",
+      "options": ["40", "42", "48", "56"],
+      "correctIndex": 3,
+      "explanation": "5 + 7 = 12 parts, so one part = 96 / 12 = 8. The larger number = 7 x 8 = 56 (the smaller is 5 x 8 = 40).",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "aptitude",
+      "prompt": "Pipe A can fill an empty tank in 6 hours, and pipe B can empty the full tank in 9 hours. If both pipes are opened together on an empty tank, how long will it take to fill the tank?",
+      "options": ["3 hours", "7.5 hours", "18 hours", "36 hours"],
+      "correctIndex": 2,
+      "explanation": "Net filling rate = 1/6 - 1/9 = 3/18 - 2/18 = 1/18 of the tank per hour, so the tank fills in 18 hours.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+
+    {
+      "category": "logical",
+      "prompt": "All cats are mammals. All mammals are animals. Which conclusion must be true?",
+      "options": [
+        "All animals are cats",
+        "Some mammals are not animals",
+        "No cats are animals",
+        "All cats are animals"
+      ],
+      "correctIndex": 3,
+      "explanation": "The two universal statements chain together: every cat is a mammal and every mammal is an animal, so every cat is an animal. The other options either reverse or contradict the given statements.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "logical",
+      "prompt": "Which one is the odd one out: Triangle, Square, Circle, Pentagon?",
+      "options": ["Triangle", "Square", "Circle", "Pentagon"],
+      "correctIndex": 2,
+      "explanation": "A triangle, square and pentagon are polygons made of straight sides and corners; a circle has no straight sides or corners.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "logical",
+      "prompt": "Which letter comes next in the series A, C, E, G, ...?",
+      "options": ["H", "I", "J", "K"],
+      "correctIndex": 1,
+      "explanation": "The series skips one letter each time (every second letter of the alphabet): A, C, E, G, I.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "logical",
+      "prompt": "A person is facing north. They turn 90 degrees clockwise, and then turn 90 degrees clockwise again. Which direction are they now facing?",
+      "options": ["East", "South", "West", "North"],
+      "correctIndex": 1,
+      "explanation": "From north, a 90-degree clockwise turn faces east; a second 90-degree clockwise turn faces south.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "logical",
+      "prompt": "If today is Monday, what day of the week will it be 10 days from now?",
+      "options": ["Thursday", "Friday", "Saturday", "Sunday"],
+      "correctIndex": 0,
+      "explanation": "10 days = 7 days (one full week, back to Monday) + 3 more days: Tuesday, Wednesday, Thursday.",
+      "difficulty": "easy",
+      "timeLimitMs": 15000
+    },
+    {
+      "category": "logical",
+      "prompt": "In a certain code, CAT is written as DBU. Using the same code, how is DOG written?",
+      "options": ["EPH", "CNF", "DPH", "EPG"],
+      "correctIndex": 0,
+      "explanation": "Each letter is replaced by the next letter of the alphabet (C -> D, A -> B, T -> U). Applying the same rule: D -> E, O -> P, G -> H, giving EPH.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "logical",
+      "prompt": "Five friends P, Q, R, S and T sit in a single row, all facing the same direction. R sits exactly in the middle. P sits immediately to the left of R. T sits at the right end. Q does not sit next to R. Who sits immediately to the right of R?",
+      "options": ["P", "Q", "S", "T"],
+      "correctIndex": 2,
+      "explanation": "Number the seats 1 to 5 from left to right. R is in seat 3 and P in seat 2; T takes seat 5. Q cannot sit in seat 2 or 4 (next to R) and seat 5 is taken, so Q is in seat 1. The only remaining seat, 4, goes to S, who is therefore immediately to the right of R.",
+      "difficulty": "medium",
+      "timeLimitMs": 25000
+    },
+    {
+      "category": "logical",
+      "prompt": "What is the next number in the sequence 2, 3, 5, 7, 11, ...?",
+      "options": ["12", "13", "14", "15"],
+      "correctIndex": 1,
+      "explanation": "These are the prime numbers in increasing order; the next prime after 11 is 13.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "logical",
+      "prompt": "In a race between four friends, Dev finished ahead of Esha but behind Farhan. Gita finished ahead of Farhan. Who finished last?",
+      "options": ["Gita", "Farhan", "Dev", "Esha"],
+      "correctIndex": 3,
+      "explanation": "Gita finished ahead of Farhan, Farhan ahead of Dev, and Dev ahead of Esha, giving the order Gita, Farhan, Dev, Esha. Esha finished last.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "logical",
+      "prompt": "Riya, a woman, points to a boy in a photograph and says, \"He is the son of my mother's only daughter.\" How is the boy related to Riya?",
+      "options": ["Son", "Brother", "Nephew", "Cousin"],
+      "correctIndex": 0,
+      "explanation": "Riya is a woman, so she is a daughter of her mother. Because her mother has only one daughter, \"my mother's only daughter\" is Riya herself, and the boy is Riya's son.",
+      "difficulty": "medium",
+      "timeLimitMs": 20000
+    },
+    {
+      "category": "logical",
+      "prompt": "On an island, every inhabitant is either a knight, who always tells the truth, or a knave, who always lies. Alex says: \"Both Bo and I are knaves.\" Bo says nothing. What are Alex and Bo?",
+      "options": [
+        "Both are knights",
+        "Both are knaves",
+        "Alex is a knight and Bo is a knave",
+        "Alex is a knave and Bo is a knight"
+      ],
+      "correctIndex": 3,
+      "explanation": "If Alex were a knight, the statement would be true, which would make Alex a knave - a contradiction. So Alex is a knave and the statement is false: they are not both knaves. Since Alex is a knave, Bo must be a knight.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "logical",
+      "prompt": "Three closed boxes are labelled \"Apples\", \"Oranges\" and \"Apples and Oranges\". One box contains only apples, one only oranges, and one a mix of both, but every label is on the wrong box. You draw one fruit from the box labelled \"Apples and Oranges\" and it is an apple. What does the box labelled \"Oranges\" contain?",
+      "options": ["Only apples", "Only oranges", "A mix of apples and oranges", "It cannot be determined"],
+      "correctIndex": 2,
+      "explanation": "The box labelled \"Apples and Oranges\" is mislabelled, so it holds a single kind of fruit; the apple shows it is the apples-only box. The box labelled \"Oranges\" cannot contain only oranges (its label is wrong) and cannot be the apples box (already identified), so it must hold the mix. The box labelled \"Apples\" then holds only oranges.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "logical",
+      "prompt": "In a certain code, ROAD is written as URDG. Using the same code, how is GATE written?",
+      "options": ["JDWH", "JDXH", "IDWH", "JCWH"],
+      "correctIndex": 0,
+      "explanation": "Each letter is shifted three places forward in the alphabet (R -> U, O -> R, A -> D, D -> G). Applying the same shift: G -> J, A -> D, T -> W, E -> H, giving JDWH.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "logical",
+      "prompt": "In a class of 30 students, 18 play football, 15 play cricket, and 5 play neither sport. How many students play both football and cricket?",
+      "options": ["3", "5", "8", "10"],
+      "correctIndex": 2,
+      "explanation": "Students who play at least one sport = 30 - 5 = 25. Counting football and cricket players separately gives 18 + 15 = 33, which counts the students who play both twice, so both = 33 - 25 = 8.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    },
+    {
+      "category": "logical",
+      "prompt": "Which number should replace the question mark? 3, 7, 15, 31, ?",
+      "options": ["47", "56", "62", "63"],
+      "correctIndex": 3,
+      "explanation": "Each term is twice the previous term plus 1: 3x2+1 = 7, 7x2+1 = 15, 15x2+1 = 31, 31x2+1 = 63. Equivalently, the differences 4, 8, 16, 32 double each time.",
+      "difficulty": "hard",
+      "timeLimitMs": 30000
+    }
+  ]
+}

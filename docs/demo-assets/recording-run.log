@@ -1,0 +1,59 @@
+Recording to <recorder-output>/run4
+BASE_URL=http://127.0.0.1:5173 API_URL=http://127.0.0.1:4000
+health: {"status":"ok","db":"connected","uptimeSec":1442,"serverTime":1791292782310}
+NOTE: answer key loaded for 46 questions via admin API
+[   0.2s] A_register_start 
+[   5.0s] A_registered {"url":"http://127.0.0.1:5173/dashboard"}
+[   8.4s] A_dashboard_seen 
+[   8.4s] B_login_start 
+[  13.1s] B_logged_in {"url":"http://127.0.0.1:5173/dashboard"}
+[  17.7s] A_lobby_start 
+NOTE: A chose category via select
+[  22.7s] A_queued 
+[  26.9s] B_lobby_start 
+[  28.9s] B_queued 
+[  29.0s] match_started {"matchUrlA":"http://127.0.0.1:5173/battle/6ac4f58c4c883246a7d7ea97","matchUrlB":"http://127.0.0.1:5173/battle/6ac4f58c4c883246a7d7ea97"}
+[  32.1s] q1_shown {"text":"Question 1 of 7: Which HTTP status code indicates that the requested resource co","sameOnB":true}
+[  36.3s] q1_A_answered {"idx":2,"correct":2,"knownKey":true}
+[  38.8s] q1_scores_after_A {"A":{"me":"136","opp":"0","timer":"8.29 seconds remaining10 seconds left."},"B":{"me":"0","opp":"136","timer":"8.29 seconds remaining10 seconds left."}}
+[  41.3s] q1_B_answered {"idx":3,"correct":2,"knownKey":true}
+[  42.1s] q1_scores {"A":{"me":"136","opp":"0","timer":"2.53 seconds remaining"},"B":{"me":"0","opp":"136","timer":"2.33 seconds remaining"}}
+[  44.4s] q2_shown {"text":"Question 2 of 7: In JavaScript, what does the expression `\"5\" + 3` evaluate to?","sameOnB":true}
+[  46.3s] q2_B_answered {"idx":2,"correct":2,"knownKey":true}
+[  48.9s] q2_scores_after_B {"A":{"me":"136","opp":"145","timer":"1616 seconds remaining"},"B":{"me":"145","opp":"136","timer":"1616 seconds remaining"}}
+[  49.0s] q2_A_answered {"idx":2,"correct":2,"knownKey":true}
+[  49.4s] q2_scores {"A":{"me":"274","opp":"145","timer":"2.63 seconds remaining"},"B":{"me":"145","opp":"274","timer":"2.63 seconds remaining"}}
+[  52.2s] q3_shown {"text":"Question 3 of 7: What is the hexadecimal representation of the decimal number 25","sameOnB":true}
+[  52.2s] q3_timeout_wait_start {"timer":"3030 seconds remaining"}
+[  85.1s] q3_timed_out_and_advanced {"timer":"3030 seconds remaining"}
+[  85.1s] q4_shown {"text":"Question 4 of 7: A JSON Web Token (JWT) consists of three Base64URL-encoded part","sameOnB":true}
+[  86.5s] q4_A_answered {"idx":1,"correct":1,"knownKey":true}
+[  87.5s] q4_B_answered {"idx":2,"correct":1,"knownKey":true}
+[  87.9s] q4_scores {"A":{"me":"421","opp":"145","timer":"2.63 seconds remaining"},"B":{"me":"145","opp":"421","timer":"2.73 seconds remaining"}}
+[  90.6s] q5_shown {"text":"Question 5 of 7: What does CSS stand for?","sameOnB":true}
+[  92.2s] q5_A_answered {"idx":0,"correct":0,"knownKey":true}
+[  93.5s] q5_B_answered {"idx":0,"correct":0,"knownKey":true}
+[  93.9s] q5_scores {"A":{"me":"565","opp":"285","timer":"2.63 seconds remaining"},"B":{"me":"285","opp":"565","timer":"2.73 seconds remaining"}}
+[  96.5s] q6_shown {"text":"Question 6 of 7: What does the command `git clone <url>` do?","sameOnB":true}
+[  98.6s] q6_A_answered {"idx":2,"correct":2,"knownKey":true}
+[  99.9s] q6_B_answered {"idx":3,"correct":2,"knownKey":true}
+[ 100.3s] q6_scores {"A":{"me":"708","opp":"285","timer":"2.63 seconds remaining"},"B":{"me":"285","opp":"708","timer":"2.73 seconds remaining"}}
+[ 102.9s] q7_shown {"text":"Question 7 of 7: What is the decimal value of the binary number 1011?","sameOnB":true}
+[ 104.8s] q7_A_answered {"idx":2,"correct":2,"knownKey":true}
+[ 106.6s] q7_B_answered {"idx":2,"correct":2,"knownKey":true}
+[ 107.0s] q7_scores {"A":{"me":"855","opp":"429","timer":"2.63 seconds remaining"},"B":{"me":"429","opp":"855","timer":"2.73 seconds remaining"}}
+[ 109.8s] result_shown {"finishedA":true,"finishedB":true}
+[ 118.7s] result_seen 
+[ 118.7s] A_dashboard_after_start 
+[ 124.0s] A_leaderboard_start 
+[ 129.7s] A_leaderboard_weekly 
+[ 133.6s] A_leaderboard_done 
+[ 133.6s] admin_login_start 
+[ 139.3s] admin_logged_in 
+[ 144.1s] admin_panel_open 
+[ 146.3s] admin_question_form_open 
+NOTE: admin will add: Which HTTP method is idempotent by definition: PUT or POST?
+[ 160.5s] admin_question_saved {"dialogClosed":true,"appearedInList":true,"formError":null}
+[ 165.0s] admin_done 
+[ 165.0s] end {"fieldsFilledInsteadOfTyped":0}
+done -> <recorder-output>/run4

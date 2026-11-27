@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/dist
+**/coverage
+.git
+.env
+.env.*
+!.env.example
+coordination
+docs/demo-assets
+*.zip

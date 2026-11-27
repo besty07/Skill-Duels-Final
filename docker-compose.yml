@@ -1,0 +1,54 @@
+# Local development stack.
+#
+#   docker compose up -d mongo                 -> only MongoDB (then `npm run dev` on the host)
+#   docker compose --profile full up --build   -> MongoDB + API + built client at http://localhost:4000
+#
+# The `full` profile runs the image with NODE_ENV=production, so it needs a real JWT secret and
+# explicit admin credentials. Defaults below are for LOCAL demos only — override them in `.env`:
+#   JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, CLIENT_ORIGIN
+services:
+  mongo:
+    image: mongo:7
+    container_name: skillduels-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: skillduels-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/skillduels
+      # >= 32 chars required in production; the default is a throwaway for local demos.
+      JWT_SECRET: ${JWT_SECRET:-local-demo-only-secret-please-change-0123456789}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:4000}
+      # Admin account created on first boot (never promotes an existing player account).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@skillduels.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      # Loads the question bank on first boot (empty DB only). Demo players are NOT created in production.
+      SEED_ON_START: ${SEED_ON_START:-true}
+      SERVE_CLIENT: "true"
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports:
+      - "4000:4000"
+
+volumes:
+  mongo-data:

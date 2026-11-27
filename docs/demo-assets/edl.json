@@ -1,0 +1,146 @@
+{
+  "rawDir": "<recorder-output>/run4",
+  "durationSec": 120.499349,
+  "segments": [
+    {
+      "name": "title",
+      "kind": "card",
+      "dur": 4,
+      "captions": []
+    },
+    {
+      "name": "register",
+      "kind": "single",
+      "from": 0.528,
+      "to": 8.426,
+      "captions": [
+        "Player A registers — a new profile starts at 0 XP  (FR-01, FR-02)"
+      ]
+    },
+    {
+      "name": "b-login",
+      "kind": "single",
+      "from": 10.936,
+      "to": 15.536,
+      "captions": [
+        "Player B signs in from a second, independent browser session"
+      ]
+    },
+    {
+      "name": "a-lobby",
+      "kind": "single",
+      "from": 17.723,
+      "to": 25.108999999999998,
+      "captions": [
+        "Pick a skill category and look for an opponent  (FR-08, FR-03)"
+      ]
+    },
+    {
+      "name": "b-lobby",
+      "kind": "single",
+      "from": 26.908,
+      "to": 29.366999999999997,
+      "captions": [
+        "Player B queues in the same category — the server pairs them"
+      ]
+    },
+    {
+      "name": "q1",
+      "kind": "split",
+      "from": 28.967,
+      "to": 42.542,
+      "captions": [
+        "Both players receive the same questions and countdown  (AC-01, FR-04)",
+        "Player A answers; the score changes on Player B's screen instantly  (AC-02, FR-05)"
+      ]
+    },
+    {
+      "name": "q2",
+      "kind": "split",
+      "from": 44.427,
+      "to": 50.217000000000006,
+      "captions": [
+        "Question 2 — this time Player B answers first; Player A sees it live"
+      ]
+    },
+    {
+      "name": "q3",
+      "kind": "split",
+      "from": 78.098,
+      "to": 86.698,
+      "captions": [
+        "Question 3 — nobody answers (26 s skipped). Timer hits zero: the question closes and play advances  (AC-03)"
+      ]
+    },
+    {
+      "name": "q4",
+      "kind": "split",
+      "from": 85.1,
+      "to": 88.943,
+      "captions": [
+        "Question 4 — both answer; scores stay in sync on both screens"
+      ]
+    },
+    {
+      "name": "last",
+      "kind": "split",
+      "from": 102.59400000000001,
+      "to": 110.142,
+      "captions": [
+        "Final question (questions 5–6 skipped for brevity) — match about to finish"
+      ]
+    },
+    {
+      "name": "result",
+      "kind": "split",
+      "from": 110.142,
+      "to": 118.671,
+      "captions": [
+        "Match finished — result recorded, XP awarded to both players  (AC-04, FR-10)"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "kind": "single",
+      "from": 118.872,
+      "to": 124.016,
+      "captions": [
+        "Player A's profile now shows the new XP and rank  (FR-02)"
+      ]
+    },
+    {
+      "name": "leaderboard",
+      "kind": "single",
+      "from": 124.016,
+      "to": 133.594,
+      "captions": [
+        "Global leaderboard ordered by XP  (FR-06, AC-05)",
+        "Weekly rankings  (FR-07)"
+      ]
+    },
+    {
+      "name": "admin-login",
+      "kind": "single",
+      "from": 137.277,
+      "to": 145.278,
+      "captions": [
+        "An administrator signs in and opens the admin panel  (FR-09)"
+      ]
+    },
+    {
+      "name": "admin-question",
+      "kind": "single",
+      "from": 145.278,
+      "to": 164.997,
+      "captions": [
+        "Admin adds a question to a category — available to the very next match  (FR-09, AC-06)"
+      ]
+    },
+    {
+      "name": "end",
+      "kind": "card",
+      "dur": 3.5,
+      "captions": []
+    }
+  ]
+}
