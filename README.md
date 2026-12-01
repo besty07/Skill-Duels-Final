@@ -4,7 +4,7 @@ Real-time, head-to-head quiz battles for competitive learning. Two players are m
 
 Stack: **React 18 + Vite + JavaScript** (client) · **Node.js + Express + Socket.IO** (server) · **MongoDB + Mongoose** (persistence) · **JWT** (auth).
 
-This README covers local setup, the two-browser demo, admin bootstrap, commands, architecture and known limitations.
+This README covers local setup, the two-browser demo, admin bootstrap, commands, architecture and known limitations. Deeper references live in [`docs/`](docs/) — see [Documentation index](#documentation-index).
 
 ---
 
@@ -23,12 +23,13 @@ This README covers local setup, the two-browser demo, admin bootstrap, commands,
 11. [Security notes and known limitations](#security-notes-and-known-limitations)
 12. [Running the built client from Express](#running-the-built-client-from-express)
 13. [Troubleshooting](#troubleshooting)
+14. [Documentation index](#documentation-index)
 
 ---
 
 ## Feature status
 
-Requirement IDs refer to the project specification. "In code" means the implementation exists in this repository; it is **not** a claim that it has been verified end-to-end.
+Requirement IDs refer to the project specification. "In code" means the implementation exists in this repository; it is **not** a claim that it has been verified end-to-end. The verified status of each item, with test and file references, is maintained in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
 
 | ID | Requirement | Priority | In code |
 |---|---|---|---|
@@ -42,8 +43,6 @@ Requirement IDs refer to the project specification. "In code" means the implemen
 | FR-08 | Skill categories | Must | `Category` model; questions reference `categoryId`; seed ships Technical, Aptitude, Logical Reasoning |
 | FR-09 | Admin panel for categories and questions | Must | `/api/admin/**` behind `requireRole('admin')`; React pages under `/admin` |
 | FR-10 | Badges and bonus XP for participation | Should | 9-badge catalog and XP breakdown applied at match finalisation (`server/src/game/scoring.js`, `services/badgeService.js`) |
-
-**Demo video:** [`docs/demo-assets/skillduels-demo.mp4`](docs/demo-assets/skillduels-demo.mp4) (H.264, 1920×1080, 30 fps, 120.5 s, 4.3 MB; same cut as [`skillduels-demo.webm`](docs/demo-assets/skillduels-demo.webm)). It is a real screen recording of the running prototype — two independent player sessions plus the admin, driven through headless Chromium by [`docs/demo-assets/record-demo.mjs`](docs/demo-assets/record-demo.mjs). `poster.png`, `contact-sheet.png` and `stills/` next to it are unedited frames. The `.gitignore` excludes stray `*.mp4`/`*.webm` but re-includes `docs/demo-assets/**`, so the video ships with the repository.
 
 ---
 
@@ -165,7 +164,7 @@ npm run seed:reset      # from server/: ALLOW_SEED_RESET=true node seed/seed.js 
                         # re-seeds. Refuses without ALLOW_SEED_RESET=true and always in production.
 ```
 
-`server/seed/seed.js` loads `server/data/questions.json` (3 categories × 15 questions = 45 questions: Technical, Aptitude, Logical Reasoning) plus any `server/seed/data/*.json` files, and creates these accounts. **Outside production the passwords are fixed and visible in the source code:**
+`server/seed/seed.js` loads `server/data/questions.json` (3 categories × 15 questions = 45 questions: Technical, Aptitude, Logical Reasoning; see [`docs/CONTENT.md`](docs/CONTENT.md)) plus any `server/seed/data/*.json` files, and creates these accounts. **Outside production the passwords are fixed and visible in the source code:**
 
 | Role | Username | Email | Password |
 |---|---|---|---|
@@ -196,7 +195,7 @@ Once you have one admin: `PATCH /api/admin/users/:id/role` with `{ "role": "admi
 
 ### Add your own questions
 
-Through the UI (`/admin/questions`), through the API (`POST /api/admin/questions` or `/api/admin/questions/bulk`), or by adding a JSON file to `server/seed/data/` and re-running `npm run seed` (same shape as `server/data/questions.json`). New questions are eligible for the very next match in their category — questions are sampled from the database when a match is created, not cached (AC-06).
+Through the UI (`/admin/questions`), through the API (`POST /api/admin/questions` or `/api/admin/questions/bulk` — examples in [`docs/API.md`](docs/API.md) §10), or by adding a JSON file to `server/seed/data/` and re-running `npm run seed` (format in [`docs/CONTENT.md`](docs/CONTENT.md)). New questions are eligible for the very next match in their category — questions are sampled from the database when a match is created, not cached (AC-06).
 
 ---
 
@@ -272,6 +271,8 @@ npm run test:client      # from root, or: cd client && npm test
 
 Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/`. Lint includes `eslint-plugin-jsx-a11y`.
 
+Executed results (which suites were run, pass counts, triaged failures) are recorded in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md), which is the record of what was actually run; this README describes the commands and what they cover.
+
 ---
 
 ## Architecture
@@ -282,6 +283,7 @@ Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/`. Lint in
 skillduels/
 ├─ package.json            npm workspaces (server, client) + convenience scripts
 ├─ .env.example            all environment variables with defaults
+├─ docs/                   contract, API reference, security, gameplay, acceptance, ...
 ├─ server/
 │  ├─ src/
 │  │  ├─ index.js          process entry: createServer → optional seed → listen → SIGINT/SIGTERM shutdown
@@ -375,13 +377,13 @@ Where the authority lives:
 | Finalisation, XP, rank, badges | server, `findOneAndUpdate` on status | a replayed `finish` cannot award XP twice |
 | Leaderboard order | server query on a compound index | client only renders |
 
-In-memory state (lost on restart): the matchmaking queue, open room codes, the live match map with its timers, and socket↔user presence. Persistent state: users, categories, questions, matches (including every accepted answer), weekly scores. On boot the server marks any match still `active` as `abandoned`, and matches left in `finalizing` (crash mid-result) are resumed idempotently at boot and by a periodic sweep so XP is never credited twice. The result is a single-process design; running two server instances would split the queue and rooms.
+In-memory state (lost on restart): the matchmaking queue, open room codes, the live match map with its timers, and socket↔user presence. Persistent state: users, categories, questions, matches (including every accepted answer), weekly scores. On boot the server marks any match still `active` as `abandoned`, and matches left in `finalizing` (crash mid-result) are resumed idempotently at boot and by a periodic sweep so XP is never credited twice. The result is a single-process design; running two server instances would split the queue and rooms. See [`docs/REALTIME.md`](docs/REALTIME.md) and [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md) for the full state machine and race-condition catalogue, and [`docs/OPERATIONS.md`](docs/OPERATIONS.md) for runtime topology, durability and the scaling path.
 
 ---
 
 ## API pointers
 
-Everything is under `/api`; IDs are ObjectId strings exposed as `id`; timestamps are epoch milliseconds; lists are wrapped in a named key and paginated with `?page=&limit=` → `{ ..., page, limit, total }`.
+Full request/response shapes: [`docs/API.md`](docs/API.md) (reference with examples) and [`docs/CONTRACT.md`](docs/CONTRACT.md) (the agreed interface). Everything is under `/api`; IDs are ObjectId strings exposed as `id`; timestamps are epoch milliseconds; lists are wrapped in a named key and paginated with `?page=&limit=` → `{ ..., page, limit, total }`.
 
 | Area | Method and path | Auth |
 |---|---|---|
@@ -424,14 +426,14 @@ What is in place:
 - Helmet security headers, CORS restricted to `CLIENT_ORIGIN`, 200 kB JSON body limit, 64 kB Socket.IO payload limit, rate limits on login (30 / 15 min / IP) and register (30 / hour / IP), one answer per `(match, user, question)` enforced with an atomic update, exactly-once finalisation.
 - `.env*` git-ignored; `.env.example` contains placeholders and development defaults only.
 
-What you should know before using this beyond local development:
+What you should know before using this beyond local development (the independent audit with file references is in [`docs/SECURITY.md`](docs/SECURITY.md)):
 
 | # | Limitation | Mitigation |
 |---|---|---|
 | 1 | **Outside production the seed creates accounts with fixed, publicly known passwords** (`Admin123!` for the admin unless `ADMIN_PASSWORD` is set; `Player123!` for three demo players). In production it requires `ADMIN_EMAIL`/`ADMIN_PASSWORD` and skips the demo players, but a staging box running with `NODE_ENV=development` gets the public credentials. | Set `ADMIN_*` before seeding anywhere shared; delete or re-password the demo players; never expose a non-production seeded database to the internet. |
 | 2 | **No refresh token and no server-side logout.** A token is valid until `JWT_EXPIRES_IN` (default 1 day) even after "logging out" (the client only deletes it from `localStorage`). | Set a shorter `JWT_EXPIRES_IN` (e.g. `1h`) outside local development; rotate `JWT_SECRET` to invalidate all tokens. |
 | 3 | **Token stored in `localStorage`.** Any XSS would expose it. Helmet's CSP is only applied when `SERVE_CLIENT=true`. | Keep dependencies updated; review `client/index.html`/inline scripts; consider httpOnly cookies + CSRF protection for production. |
-| 4 | **In-memory game state.** Queue, rooms and live matches live in one Node process; a restart abandons active matches without awarding XP and a second instance would not share state. | Single instance only; drain before restarting. |
+| 4 | **In-memory game state.** Queue, rooms and live matches live in one Node process; a restart abandons active matches without awarding XP and a second instance would not share state. | Single instance only; drain before restarting. Production path is described in [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §6–7 and [`docs/REALTIME.md`](docs/REALTIME.md). |
 | 5 | **Rate limiting is per process and IP-based.** With `TRUST_PROXY` unset, every request behind a reverse proxy appears to come from the proxy's IP and shares one limit; with it set wrongly (no proxy, or too many hops) clients can spoof `X-Forwarded-For` and dodge the limit. | Set `TRUST_PROXY` to exactly your proxy hop count; put a gateway rate limiter in front for production. |
 | 6 | **No email verification, password reset or account lockout.** Registration is open to anyone who can reach the API. | Acceptable for a classroom prototype; add before public exposure. |
 | 7 | **Admin bootstrap syncs the password** of an existing *admin* whose email matches `ADMIN_EMAIL` to `ADMIN_PASSWORD` on every start. | Intentional for recovery; change that admin's password by changing the env value — any other change is reverted on the next restart. |
@@ -471,4 +473,26 @@ With `SERVE_CLIENT=true` Express serves `client/dist` with a history-API fallbac
 
 ---
 
-License: not specified (all rights reserved by the project owner).
+## Documentation index
+
+| File | Contents |
+|---|---|
+| [`docs/CONTRACT.md`](docs/CONTRACT.md) | Agreed HTTP + Socket.IO interface, entity shapes, XP rules, env vars, seed contract |
+| [`docs/API.md`](docs/API.md) | Endpoint-by-endpoint reference with curl examples and an admin workflow |
+| [`docs/REALTIME.md`](docs/REALTIME.md) | Match phase state machine, event lifecycle diagrams, realtime audit |
+| [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md) | Scoring, outcome, XP/tier, weekly, streak and badge rules with worked examples |
+| [`docs/CONTENT.md`](docs/CONTENT.md) | Question-bank format, categories, authoring rules, how to add content |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | Collections, indexes and data-model notes |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runtime topology, game loop, durability, shutdown/restart, scaling limits, load commands |
+| [`docs/ADMIN.md`](docs/ADMIN.md) | Admin workflow audit: category/question CRUD, moderation scope, seed and bootstrap checks |
+| [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Test strategy |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Security design checklist and audit findings with file references |
+| [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Accessibility/UX audit and required patterns |
+| [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) | Requirement-by-requirement verification matrix (the source of truth for "done") |
+| [`docs/DEMO.md`](docs/DEMO.md) | Demo walkthrough: shot list, presenter script and recording method |
+| [`docs/DELIVERY.md`](docs/DELIVERY.md) | Package inventory, caveats, licensing |
+| [`server/README.md`](server/README.md), [`client/README.md`](client/README.md) | Package-level notes |
+
+Other files may be added to `docs/` (for example `ARCHITECTURE.md`); `ls docs/` is authoritative.
+
+License: not specified (all rights reserved by the project owner); see `docs/DELIVERY.md` §5.
