@@ -6,7 +6,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { TIERS } from '@/lib/rank';
 
 const steps = [
-  { n: '01', title: 'Pick a category', body: 'Technical, aptitude, logical reasoning — or let the queue choose for you.' },
+  { n: '01', title: 'Pick a category', body: 'Technical, aptitude, logical reasoning - or let the queue choose for you.' },
   { n: '02', title: 'Get paired', body: 'Join the queue or send a six-character room code to a friend. Both of you receive the exact same questions.' },
   { n: '03', title: 'Beat the clock', body: 'Fifteen seconds a question. A correct answer is worth 100 points, plus up to 50 for speed. Scores update live on both screens.' },
   { n: '04', title: 'Bank the XP', body: 'Wins, correct answers, perfect games and daily streaks all pay out. Rank up from Bronze to Master.' },
@@ -47,7 +47,7 @@ export function Landing() {
               Seven questions. One opponent. <em>No second chances.</em>
             </h1>
             <p className="lede">
-              SkillDuels pairs you with another student for a timed, head-to-head quiz. Every answer is scored on the server the moment it lands — so when the clock runs out, there is nothing to argue about.
+              SkillDuels pairs you with another student for a timed, head-to-head quiz. Every answer is scored on the server the moment it lands - so when the clock runs out, there is nothing to argue about.
             </p>
             <div className="row" style={{ flexWrap: 'wrap' }}>
               <Link to="/register" className="btn btn-primary btn-lg">
