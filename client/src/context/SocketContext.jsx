@@ -4,8 +4,11 @@ import { connectSocket, emitWithAck, getSocket, isSocketError, resetSocket } fro
 
 export const SocketContext = createContext(null);
 
+// Waits before reconnecting after the server refuses a handshake although the session is valid.
+const REFUSED_RETRY_MS = [0, 2000, 5000];
+
 export function SocketProvider({ children }) {
-  const { status: authStatus, token } = useAuth();
+  const { status: authStatus, token, verifySession } = useAuth();
   const [status, setStatus] = useState('offline');
   const [attempts, setAttempts] = useState(0);
   const [session, setSession] = useState(null);
@@ -28,18 +31,41 @@ export function SocketProvider({ children }) {
     const socket = getSocket();
     socketRef.current = socket;
 
+    let refusals = 0;
+    let retryTimer = null;
+    let active = true;
+
     const onConnect = () => {
+      refusals = 0;
       setStatus('connected');
       setAttempts(0);
     };
     const onDisconnect = (reason) => {
       // Explicit disconnects (logout) go offline; everything else will auto-reconnect.
       setStatus(reason === 'io client disconnect' ? 'offline' : 'reconnecting');
+      // The server cut the connection (for example a sign-out elsewhere). Socket.IO does not
+      // retry by itself here: sign out if the session ended, otherwise reconnect.
+      if (reason === 'io server disconnect') {
+        void verifySession().then((user) => {
+          if (user) socket.connect();
+        });
+      }
     };
     const onConnectError = (err) => {
       if (err.message === 'UNAUTHORIZED') {
         setStatus('unauthorized');
         socket.disconnect();
+        const delay = REFUSED_RETRY_MS[refusals];
+        refusals += 1;
+        // Signs out if the session ended. A refusal can also be passing (a sign-in in
+        // progress, a database hiccup), so a valid session gets a few more attempts.
+        void verifySession().then((user) => {
+          if (!user || !active || delay === undefined) return;
+          retryTimer = window.setTimeout(() => {
+            setStatus('connecting');
+            socket.connect();
+          }, delay);
+        });
         return;
       }
       setStatus((prev) => (prev === 'connected' ? 'reconnecting' : prev === 'offline' ? 'connecting' : prev));
@@ -100,6 +126,8 @@ export function SocketProvider({ children }) {
     connectSocket();
 
     return () => {
+      active = false;
+      if (retryTimer) window.clearTimeout(retryTimer);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
       socket.off('connect_error', onConnectError);
@@ -109,7 +137,7 @@ export function SocketProvider({ children }) {
       socket.off('match:state', onMatchState);
       socket.off('match:finished', onMatchFinished);
     };
-  }, [authStatus, token]);
+  }, [authStatus, token, verifySession]);
 
   // Fully reset the socket when the user signs out so a new login re-handshakes.
   useEffect(() => {

@@ -13,6 +13,7 @@ import {
   validateConfirmPassword,
   validateEmail,
   validateIdentifier,
+  validateNewPassword,
   validatePassword,
   validateQuestion,
   validateUsername,
@@ -209,5 +210,24 @@ describe('hasErrors', () => {
   it('is true when any scalar or array entry is truthy', () => {
     expect(hasErrors({ a: 'bad' })).toBe(true);
     expect(hasErrors({ optionErrors: [null, 'Duplicate option.'] })).toBe(true);
+  });
+});
+
+describe('validateNewPassword (72-byte limit at sign-up)', () => {
+  it('accepts exactly 72 bytes', () => {
+    expect(validateNewPassword('a'.repeat(72))).toBeNull();
+  });
+
+  it('rejects more than 72 bytes, counting multi-byte characters', () => {
+    expect(validateNewPassword('a'.repeat(73))).toBe('Password is too long (72 bytes at most).');
+    expect(validateNewPassword('é'.repeat(37))).toBe('Password is too long (72 bytes at most).');
+  });
+
+  it('keeps the minimum length rule', () => {
+    expect(validateNewPassword('short')).toBe('Use at least 8 characters.');
+  });
+
+  it('does not limit sign-in', () => {
+    expect(validatePassword('a'.repeat(100))).toBeNull();
   });
 });

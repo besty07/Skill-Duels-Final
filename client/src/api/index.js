@@ -9,6 +9,7 @@ export const authApi = {
   login: (body) =>
     http.post('/api/auth/login', body, { silent401: true }),
   me: () => http.get('/api/auth/me'),
+  logout: () => http.post('/api/auth/logout', undefined, { silent401: true }),
 };
 
 /* Categories (§2.3) ------------------------------------------------- */
@@ -28,6 +29,7 @@ export const leaderboardApi = {
 /* Profile & history (§2.5) ------------------------------------------ */
 export const profileApi = {
   me: () => http.get('/api/profile'),
+  completeOnboarding: () => http.post('/api/profile/onboarding'),
   history: (params = {}) =>
     http.get('/api/profile/history', { query: params }),
   user: (userId) => http.get(`/api/profile/${userId}`),

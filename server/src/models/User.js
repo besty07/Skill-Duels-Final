@@ -35,6 +35,10 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, lowercase: true, trim: true, unique: true },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['player', 'admin'], default: 'player' },
+    // Bumped on logout: tokens carrying an older version stop being accepted.
+    tokenVersion: { type: Number, default: 0 },
+    // True from public registration until the welcome flow is finished or skipped.
+    onboardingPending: { type: Boolean, default: false },
     xp: { type: Number, default: 0, min: 0 },
     badges: { type: [badgeSchema], default: [] },
     stats: { type: statsSchema, default: () => ({}) },
@@ -49,7 +53,8 @@ userSchema.index({ xp: -1, 'stats.wins': -1, createdAt: 1, _id: 1 });
 
 /**
  * Public representation. `position` can be injected by the caller (leaderboard position).
- * @param {{includeEmail?: boolean, position?: number|null}} opts
+ * `includePrivate` adds fields only the account owner may see.
+ * @param {{includeEmail?: boolean, includePrivate?: boolean, position?: number|null}} opts
  */
 userSchema.methods.toPublic = function toPublic(opts = {}) {
   const info = rankInfo(this.xp);
@@ -81,6 +86,7 @@ userSchema.methods.toPublic = function toPublic(opts = {}) {
     createdAt: this.createdAt ? this.createdAt.getTime() : null,
   };
   if (opts.includeEmail) out.email = this.email;
+  if (opts.includePrivate) out.onboardingPending = Boolean(this.onboardingPending);
   return out;
 };
 

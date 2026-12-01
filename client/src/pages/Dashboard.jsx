@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Award, Flame, Swords, Trophy } from 'lucide-react';
 import { errorMessage, leaderboardApi, profileApi, qk } from '@/api';
@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useSocket } from '@/context/SocketContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { LinkButton } from '@/components/ui/Button';
 import { Avatar, EmptyState, Progress, Skeleton, Stat, Tag } from '@/components/ui/Primitives';
 import { MatchRow } from '@/components/MatchRow';
@@ -34,6 +35,9 @@ export function Dashboard() {
   useEffect(() => {
     if (profile.data?.user) updateUser(profile.data.user);
   }, [profile.data?.user, updateUser]);
+
+  // New players see the welcome flow first.
+  if (user?.onboardingPending) return <Navigate to="/welcome" replace />;
 
   const u = profile.data?.user ?? user;
   if (!u) return null;
@@ -70,7 +74,7 @@ export function Dashboard() {
         </Alert>
       )}
 
-      {profile.isError && <Alert kind="error">{errorMessage(profile.error)}</Alert>}
+      {profile.isError && profile.data && <Alert kind="error">{errorMessage(profile.error)}</Alert>}
 
       <section className="grid grid-stats" aria-label="Your standing">
         <Stat label="Lifetime XP" value={formatXp(u.xp)} meta={weekly ? `+${formatXp(weekly.xpEarned)} this week` : undefined} accent testId="text-xp" />
@@ -118,8 +122,10 @@ export function Dashboard() {
               Full history
             </Link>
           </div>
-          {profile.isLoading ? (
+          {profile.isPending ? (
             <Skeleton block style={{ height: '14rem' }} />
+          ) : profile.isError && !profile.data ? (
+            <ErrorState error={profile.error} onRetry={profile.refetch} retrying={profile.isFetching} />
           ) : recent.length === 0 ? (
             <div className="card">
               <EmptyState
@@ -166,33 +172,38 @@ export function Dashboard() {
                 Leaderboard
               </Link>
             </div>
-            <div className="card">
-              {top.isLoading ? (
-                <div className="card-body">
-                  <Skeleton lines={5} />
+            {top.isError && top.data && <Alert kind="error">{errorMessage(top.error)}</Alert>}
+            {top.isError && !top.data ? (
+              <ErrorState error={top.error} onRetry={top.refetch} retrying={top.isFetching} />
+            ) : (
+              <div className="card">
+                {top.isPending ? (
+                  <div className="card-body">
+                    <Skeleton lines={5} />
+                  </div>
+                ) : topFive.length === 0 ? (
+                  <EmptyState icon={<Trophy size={32} aria-hidden="true" />} title="Board is empty" description="Be the first name on it." />
+                ) : (
+                  <ol className="mini-board">
+                    {topFive.map((e) => (
+                      <li key={e.userId} className={e.userId === u.id ? 'is-me' : ''}>
+                        <span className="pos mono">{e.position}</span>
+                        <Avatar name={e.username} size="sm" tone={e.userId === u.id ? 'primary' : 'neutral'} />
+                        <Link to={e.userId === u.id ? '/profile' : `/players/${e.userId}`} className="truncate strong">
+                          {e.username}
+                        </Link>
+                        <span className="mono muted text-sm">{formatXp(e.xp)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className="card-footer" style={{ justifyContent: 'flex-start' }}>
+                  <Link to="/leaderboard" className="btn-link text-sm row" style={{ gap: 'var(--space-1)' }}>
+                    See the full board <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
-              ) : topFive.length === 0 ? (
-                <EmptyState icon={<Trophy size={32} aria-hidden="true" />} title="Board is empty" description="Be the first name on it." />
-              ) : (
-                <ol className="mini-board">
-                  {topFive.map((e) => (
-                    <li key={e.userId} className={e.userId === u.id ? 'is-me' : ''}>
-                      <span className="pos mono">{e.position}</span>
-                      <Avatar name={e.username} size="sm" tone={e.userId === u.id ? 'primary' : 'neutral'} />
-                      <Link to={e.userId === u.id ? '/profile' : `/players/${e.userId}`} className="truncate strong">
-                        {e.username}
-                      </Link>
-                      <span className="mono muted text-sm">{formatXp(e.xp)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-              <div className="card-footer" style={{ justifyContent: 'flex-start' }}>
-                <Link to="/leaderboard" className="btn-link text-sm row" style={{ gap: 'var(--space-1)' }}>
-                  See the full board <ArrowRight size={14} aria-hidden="true" />
-                </Link>
               </div>
-            </div>
+            )}
           </section>
         </div>
       </div>

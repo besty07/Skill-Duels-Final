@@ -76,6 +76,7 @@ src/
 | Path | Page | Guard |
 |---|---|---|
 | `/`, `/login`, `/register` | Landing, Login, Register | `RedirectIfAuthed` → `/dashboard` when signed in |
+| `/welcome` | Welcome (three steps, shown once to new players) | `RequireAuth`; the dashboard sends new players here |
 | `/dashboard` | Dashboard | `RequireAuth` → `/login` (returns you afterwards) |
 | `/play`, `/play/:categoryId` | Lobby ("Duel" in the sidebar) | `RequireAuth` |
 | `/categories` | Categories | `RequireAuth` |
@@ -91,7 +92,7 @@ Guards are user-experience only: hiding a page does not authorise anything. The 
 
 ## How the client talks to the server
 
-- **Auth.** `POST /api/auth/login|register` → `{ token, user }`. The token is kept in `localStorage` and attached as `Authorization: Bearer <token>` by `api/http.js`. On load the app calls `GET /api/auth/me` to restore the session; a `401` clears the token.
+- **Auth.** `POST /api/auth/login|register` → `{ token, user }`. The token is kept in `localStorage` and attached as `Authorization: Bearer <token>` by `api/http.js`. On load the app calls `GET /api/auth/me` to restore the session; a `401` clears the token, while any other failure keeps it and offers a retry. **Sign out** calls `POST /api/auth/logout`, which ends the session on every device.
 - **Socket.** `lib/socket.js` creates one `socket.io-client` instance with `auth: { token }`. `session:ready` arrives on every (re)connect; if it contains `activeMatchId` the `SocketContext` exposes it, the Lobby shows a **Rejoin match** link to `/battle/:matchId`, and the battle page re-attaches with `match:join` to receive the current `match:state` (reconnect recovery).
 - **Countdown.** The server owns every deadline. Each `match:state` carries `serverTime` and `phaseEndsAt`; the client stores `offset = serverTime − Date.now()` and renders `phaseEndsAt − (Date.now() + offset)`. Reaching zero locally changes nothing — the next `match:state` from the server advances the phase.
 - **Scores.** `match:score` is applied to the local battle state as soon as it arrives, so the opponent's answer shows up without a refresh.

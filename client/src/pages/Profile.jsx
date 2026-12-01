@@ -5,6 +5,7 @@ import { badgesApi, errorMessage, isApiError, profileApi, qk } from '@/api';
 import { useAuth } from '@/context/AuthContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { LinkButton } from '@/components/ui/Button';
 import { Avatar, EmptyState, Progress, Skeleton, Stat, Tag } from '@/components/ui/Primitives';
 import { BadgeGrid } from '@/components/BadgeGrid';
@@ -26,11 +27,18 @@ export function Profile() {
   const user = profile.data?.user ?? (isSelf ? me : null);
   useDocumentTitle(user ? (isSelf ? 'Your profile' : user.username) : 'Profile');
 
-  if (profile.isError) {
+  if (profile.isError && !profile.data) {
+    if (!isApiError(profile.error) || profile.error.status !== 404) {
+      return (
+        <div className="page">
+          <ErrorState title="Could not load this profile" error={profile.error} onRetry={profile.refetch} retrying={profile.isFetching} />
+        </div>
+      );
+    }
     return (
       <div className="status-screen">
         <div className="inner">
-          <span className="code">{isApiError(profile.error) ? profile.error.status : 'ERR'}</span>
+          <span className="code">404</span>
           <h1>Player not found</h1>
           <p>{errorMessage(profile.error)}</p>
           <Link to="/leaderboard" className="btn btn-outline">
@@ -76,6 +84,8 @@ export function Profile() {
         ) : null}
       </header>
 
+      {profile.isError && profile.data && <Alert kind="error">{errorMessage(profile.error)}</Alert>}
+
       <section className="card">
         <div className="card-body stack">
           <div className="row-between" style={{ flexWrap: 'wrap' }}>
@@ -117,8 +127,13 @@ export function Profile() {
             {user.badges.length} of {catalog.data?.badges.length ?? '–'} earned
           </span>
         </div>
-        {catalog.isLoading ? (
+        {catalog.isPending ? (
           <Skeleton block style={{ height: '10rem' }} />
+        ) : catalog.isError && !catalog.data ? (
+          <>
+            <ErrorState title="Could not load the badge list" error={catalog.error} onRetry={catalog.refetch} retrying={catalog.isFetching} />
+            {user.badges.length > 0 && <BadgeGrid badges={user.badges} />}
+          </>
         ) : (catalog.data?.badges.length ?? 0) === 0 && user.badges.length === 0 ? (
           <div className="card">
             <EmptyState icon={<Award size={32} aria-hidden="true" />} title="No badges yet" description="Badges are awarded automatically when a duel is finalised." />

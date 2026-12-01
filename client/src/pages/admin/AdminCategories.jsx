@@ -6,6 +6,7 @@ import { adminApi, errorMessage, isApiError, qk } from '@/api';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { InputField, TextareaField } from '@/components/ui/Field';
@@ -92,10 +93,12 @@ export function AdminCategories() {
         </Button>
       </header>
 
-      {list.isError && <Alert kind="error">{errorMessage(list.error)}</Alert>}
+      {list.isError && list.data && <Alert kind="error">{errorMessage(list.error)}</Alert>}
 
-      {list.isLoading ? (
+      {list.isPending ? (
         <Skeleton block style={{ height: '16rem' }} />
+      ) : list.isError && !list.data ? (
+        <ErrorState error={list.error} onRetry={list.refetch} retrying={list.isFetching} />
       ) : categories.length === 0 ? (
         <div className="card">
           <EmptyState icon={<FolderCog size={36} aria-hidden="true" />} title="No categories" description="Create one to start building the question bank." action={<Button variant="primary" onClick={() => open('new')}>Create category</Button>} />

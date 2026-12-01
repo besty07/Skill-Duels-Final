@@ -8,13 +8,16 @@ const { badRequest, unauthorized, conflict } = require('../utils/errors');
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// bcrypt ignores everything past this many bytes.
+const MAX_PASSWORD_BYTES = 72;
+
 const JWT_ISSUER = 'skillduels';
 // Used to equalise login timing when the account does not exist (SEC-13).
 const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-password', 4);
 
 function createAuthService(config) {
   const signToken = (user) =>
-    jwt.sign({ sub: user._id.toString(), role: user.role }, config.jwtSecret, {
+    jwt.sign({ sub: user._id.toString(), role: user.role, tv: user.tokenVersion || 0 }, config.jwtSecret, {
       algorithm: 'HS256',
       expiresIn: config.jwtExpiresIn,
       issuer: JWT_ISSUER,
@@ -36,14 +39,16 @@ function createAuthService(config) {
     if (typeof email !== 'string' || !EMAIL_RE.test(email) || email.length > 120) {
       details.email = 'A valid email is required';
     }
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    if (typeof password !== 'string' || password.length < 8) {
       details.password = 'Password must be at least 8 characters';
+    } else if (Buffer.byteLength(password, 'utf8') > MAX_PASSWORD_BYTES) {
+      details.password = 'Password is too long (72 bytes at most)';
     }
     if (Object.keys(details).length) throw badRequest('Invalid registration details', details);
   };
 
   /** Internal: create an account with an explicit role (seed / bootstrap only). */
-  async function createUser({ username, email, password, role = 'player' }) {
+  async function createUser({ username, email, password, role = 'player', onboardingPending = false }) {
     validateRegistration({ username, email, password });
     const emailLower = email.trim().toLowerCase();
     const usernameLower = username.toLowerCase();
@@ -58,7 +63,7 @@ function createAuthService(config) {
 
     const passwordHash = await bcrypt.hash(password, config.isTest ? 4 : 10);
     try {
-      const user = await User.create({ username, usernameLower, email: emailLower, passwordHash, role });
+      const user = await User.create({ username, usernameLower, email: emailLower, passwordHash, role, onboardingPending });
       return { user, token: signToken(user) };
     } catch (err) {
       if (err && err.code === 11000) {
@@ -70,7 +75,7 @@ function createAuthService(config) {
   }
 
   /** Public registration: the role is always `player`, whatever the caller passes. */
-  const register = ({ username, email, password }) => createUser({ username, email, password, role: 'player' });
+  const register = ({ username, email, password }) => createUser({ username, email, password, role: 'player', onboardingPending: true });
 
   async function login({ email, password }) {
     if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
@@ -90,10 +95,17 @@ function createAuthService(config) {
     const payload = token ? verifyToken(token) : null;
     if (!payload || !payload.sub) return null;
     const user = await User.findById(payload.sub);
-    return user || null;
+    // Tokens issued before versioning carry no `tv` and count as version 0.
+    if (!user || (payload.tv ?? 0) !== (user.tokenVersion || 0)) return null;
+    return user;
   }
 
-  return { register, createUser, login, signToken, verifyToken, authenticateToken, validateRegistration };
+  /** Invalidate every token issued to this user so far. */
+  async function revokeSessions(userId) {
+    await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } });
+  }
+
+  return { register, createUser, login, signToken, verifyToken, authenticateToken, revokeSessions, validateRegistration };
 }
 
 module.exports = { createAuthService };

@@ -27,7 +27,8 @@ async function ensureAdmin(config, authService, logger) {
     logger.info(`admin account ${emailLower} created`);
     return user;
   } catch (err) {
-    logger.warn(`could not bootstrap admin: ${err.message}`);
+    // `details` names the failing field and rule; it never contains the submitted values.
+    logger.warn(`could not bootstrap admin: ${err.message}${err.details ? ` ${JSON.stringify(err.details)}` : ''}`);
     return null;
   }
 }

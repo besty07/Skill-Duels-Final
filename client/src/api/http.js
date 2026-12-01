@@ -25,6 +25,16 @@ export function isApiError(err) {
   return err instanceof ApiError;
 }
 
+/** Plain wording for failures that arrive without the server's error format (proxies, crashes). */
+export function statusMessage(status) {
+  if (status === 502 || status === 503 || status === 504) return 'The server is unavailable right now. Try again in a moment.';
+  if (status >= 500) return 'The server ran into a problem. Try again in a moment.';
+  if (status === 404) return 'We could not find what you asked for.';
+  if (status === 413) return 'That request is too large.';
+  if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+  return 'The request could not be completed. Please try again.';
+}
+
 /** Friendly message for any thrown value. */
 export function errorMessage(err, fallback = 'Something went wrong. Please try again.') {
   if (isApiError(err)) return err.message || fallback;
@@ -91,8 +101,8 @@ export async function request(path, options = {}) {
 
   if (!res.ok) {
     const envelope = json?.error;
-    const err = new ApiError(res.status, envelope ?? { code: 'HTTP_ERROR', message: res.statusText || 'Request failed' });
-    if (res.status === 401 && !silent401) unauthorizedListeners.forEach((l) => l());
+    const err = new ApiError(res.status, envelope ?? { code: 'HTTP_ERROR', message: statusMessage(res.status) });
+    if (res.status === 401 && !silent401) unauthorizedListeners.forEach((l) => l(token));
     throw err;
   }
   return json;

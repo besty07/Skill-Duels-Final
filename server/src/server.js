@@ -41,6 +41,7 @@ async function createServer({ configOverrides = {}, connect = true, logger: inje
   const io = createIo({ httpServer, config });
   const engine = createMatchEngine({ config, io, logger, resultService });
   const matchmaking = createMatchmaking({ config, io, logger, engine, presence });
+  runtime.io = io;
   runtime.engine = engine;
   runtime.matchmaking = matchmaking;
   const socketLayer = registerSocketHandlers({ io, logger, authService, engine, matchmaking, presence });

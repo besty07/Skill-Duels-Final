@@ -8,7 +8,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { InputField } from '@/components/ui/Field';
-import { validateConfirmPassword, validateEmail, validatePassword, validateUsername } from '@/lib/validation';
+import { validateConfirmPassword, validateEmail, validateNewPassword, validateUsername } from '@/lib/validation';
 import { AuthLayout } from './AuthLayout';
 
 export function Register() {
@@ -30,7 +30,7 @@ export function Register() {
     const next = {
       username: validateUsername(username),
       email: validateEmail(email),
-      password: validatePassword(password),
+      password: validateNewPassword(password),
       confirm: validateConfirmPassword(password, confirm),
     };
     setErrors(next);

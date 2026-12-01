@@ -4,6 +4,7 @@ import { ArrowRight, FolderCog, ListChecks } from 'lucide-react';
 import { adminApi, errorMessage, qk } from '@/api';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, Stat } from '@/components/ui/Primitives';
 
 export function AdminOverview() {
@@ -30,9 +31,9 @@ export function AdminOverview() {
         </div>
       </header>
 
-      {stats.isError && <Alert kind="error">{errorMessage(stats.error)}</Alert>}
+      {stats.isError && stats.data && <Alert kind="error">{errorMessage(stats.error)}</Alert>}
 
-      {stats.isLoading ? (
+      {stats.isPending ? (
         <Skeleton block style={{ height: '7rem' }} />
       ) : stats.data ? (
         <section className="grid grid-stats" aria-label="Platform statistics">
@@ -42,7 +43,9 @@ export function AdminOverview() {
           <Stat label="Live duels" value={stats.data.matches.active} meta={`${stats.data.matches.finished} finished`} accent />
           <Stat label="In queue" value={stats.data.queueSize} />
         </section>
-      ) : null}
+      ) : (
+        <ErrorState title="Could not load statistics" error={stats.error} onRetry={stats.refetch} retrying={stats.isFetching} />
+      )}
 
       {empty.length > 0 && (
         <Alert kind="warning" role="status">
@@ -58,6 +61,8 @@ export function AdminOverview() {
         </Alert>
       )}
 
+      {categories.isError && categories.data && <Alert kind="error">{errorMessage(categories.error)}</Alert>}
+
       <section className="card">
         <div className="card-header">
           <h2>Categories at a glance</h2>
@@ -65,9 +70,13 @@ export function AdminOverview() {
             Manage
           </Link>
         </div>
-        {categories.isLoading ? (
+        {categories.isPending ? (
           <div className="card-body">
             <Skeleton lines={4} />
+          </div>
+        ) : categories.isError && !categories.data ? (
+          <div className="card-body">
+            <ErrorState title="Could not load categories" error={categories.error} onRetry={categories.refetch} retrying={categories.isFetching} />
           </div>
         ) : (
           <div className="table-wrap" style={{ border: 'none', borderRadius: 0 }}>

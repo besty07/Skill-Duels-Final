@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Copy, KeyRound, Shuffle, Swords, Users, X } from 'lucide-react';
-import { categoriesApi, qk } from '@/api';
+import { categoriesApi, errorMessage, qk } from '@/api';
 import { useSocket } from '@/context/SocketContext';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { isSocketError } from '@/lib/socket';
 import { formatClock } from '@/lib/time';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Button } from '@/components/ui/Button';
 import { InputField, SelectField } from '@/components/ui/Field';
 import { Tag } from '@/components/ui/Primitives';
@@ -153,6 +154,11 @@ export function Lobby() {
 
       {error && <Alert kind="error">{error}</Alert>}
 
+      {categories.isError && categories.data && <Alert kind="error">{errorMessage(categories.error)}</Alert>}
+      {categories.isError && !categories.data && (
+        <ErrorState title="Could not load categories" error={categories.error} onRetry={categories.refetch} retrying={categories.isFetching} />
+      )}
+
       <section className="card lobby-card" aria-labelledby="quick-title">
         <div className="card-body stack">
           <div className="row-between">
@@ -186,7 +192,7 @@ export function Lobby() {
             </div>
           ) : (
             <>
-              <SelectField id="lobby-category" label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} hint={selected ? selected.description || undefined : 'The server picks a category both players can play.'} disabled={Boolean(waitingRoom)}>
+              <SelectField id="lobby-category" label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} hint={categories.isPending ? 'Loading categories…' : selected ? selected.description || undefined : 'The server picks a category both players can play.'} disabled={categories.isPending || Boolean(waitingRoom)}>
                 <option value={ANY}>Any category</option>
                 {list.map((c) => (
                   <option key={c.id} value={c.id} disabled={c.questionCount === 0}>

@@ -5,13 +5,15 @@ import { categoriesApi, errorMessage, qk } from '@/api';
 import { useAuth } from '@/context/AuthContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { LinkButton } from '@/components/ui/Button';
 import { EmptyState, Skeleton } from '@/components/ui/Primitives';
 
 export function Categories() {
   useDocumentTitle('Categories');
   const { isAdmin } = useAuth();
-  const { data, isLoading, isError, error } = useQuery({ queryKey: qk.categories, queryFn: categoriesApi.list });
+  const query = useQuery({ queryKey: qk.categories, queryFn: categoriesApi.list });
+  const { data, isPending, isError, error } = query;
   const categories = data?.categories ?? [];
 
   return (
@@ -27,14 +29,16 @@ export function Categories() {
         </LinkButton>
       </header>
 
-      {isError && <Alert kind="error">{errorMessage(error)}</Alert>}
+      {isError && data && <Alert kind="error">{errorMessage(error)}</Alert>}
 
-      {isLoading ? (
+      {isPending ? (
         <div className="grid grid-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} block style={{ height: '11rem' }} />
           ))}
         </div>
+      ) : isError && !data ? (
+        <ErrorState error={query.error} onRetry={query.refetch} retrying={query.isFetching} />
       ) : categories.length === 0 ? (
         <div className="card">
           <EmptyState

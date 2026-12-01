@@ -32,6 +32,17 @@ export function validatePassword(value) {
   return null;
 }
 
+/** bcrypt ignores everything past this many bytes (mirrors the server). */
+const MAX_PASSWORD_BYTES = 72;
+
+/** Rules for choosing a password. Sign-in uses validatePassword, so older passwords still work. */
+export function validateNewPassword(value) {
+  const basic = validatePassword(value);
+  if (basic) return basic;
+  if (new TextEncoder().encode(value).length > MAX_PASSWORD_BYTES) return 'Password is too long (72 bytes at most).';
+  return null;
+}
+
 export function validateConfirmPassword(password, confirm) {
   if (!confirm) return 'Repeat your password.';
   if (password !== confirm) return 'Passwords do not match.';

@@ -6,6 +6,7 @@ import { adminApi, errorMessage, isApiError, qk } from '@/api';
 import { useToast } from '@/context/ToastContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { InputField, SelectField, TextareaField } from '@/components/ui/Field';
@@ -207,6 +208,11 @@ export function AdminQuestions() {
         </div>
       </header>
 
+      {categories.isError && categories.data && <Alert kind="error">{errorMessage(categories.error)}</Alert>}
+      {categories.isError && !categories.data && (
+        <ErrorState title="Could not load categories" error={categories.error} onRetry={categories.refetch} retrying={categories.isFetching} />
+      )}
+
       <form className="filters card" onSubmit={(e) => e.preventDefault()} aria-label="Filter questions">
         <div className="card-body filters-row">
           <InputField id="q-search" label="Search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder="Question text…" trailing={<span className="btn btn-ghost btn-icon btn-sm" aria-hidden="true"><Search size={16} /></span>} data-testid="input-question-search" />
@@ -238,10 +244,12 @@ export function AdminQuestions() {
         </div>
       </form>
 
-      {questions.isError && <Alert kind="error">{errorMessage(questions.error)}</Alert>}
+      {questions.isError && questions.data && <Alert kind="error">{errorMessage(questions.error)}</Alert>}
 
-      {questions.isLoading ? (
+      {questions.isPending ? (
         <Skeleton block style={{ height: '20rem' }} />
+      ) : questions.isError && !questions.data ? (
+        <ErrorState error={questions.error} onRetry={questions.refetch} retrying={questions.isFetching} />
       ) : list.length === 0 ? (
         <div className="card">
           <EmptyState icon={<ListChecks size={36} aria-hidden="true" />} title={activeFilters ? 'No questions match these filters' : 'No questions yet'} description={activeFilters ? 'Loosen the filters or add a question to this category.' : 'Add the first question to open this category for duels.'} action={<Button variant="primary" onClick={() => open('new')}>Add a question</Button>} />

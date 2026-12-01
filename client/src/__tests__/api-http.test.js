@@ -140,13 +140,30 @@ describe('error handling', () => {
     expect(err).toBeInstanceOf(ApiError);
     expect(err.status).toBe(502);
     expect(err.code).toBe('HTTP_ERROR');
-    expect(err.message).toBe('Bad Gateway');
+    expect(err.message).toBe('The server is unavailable right now. Try again in a moment.');
   });
 
-  it('uses a generic message when both message and statusText are empty', async () => {
-    fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }));
+  it.each([
+    [500, 'The server ran into a problem. Try again in a moment.'],
+    [501, 'The server ran into a problem. Try again in a moment.'],
+    [502, 'The server is unavailable right now. Try again in a moment.'],
+    [503, 'The server is unavailable right now. Try again in a moment.'],
+    [504, 'The server is unavailable right now. Try again in a moment.'],
+    [404, 'We could not find what you asked for.'],
+    [413, 'That request is too large.'],
+    [429, 'Too many attempts. Wait a minute and try again.'],
+    [418, 'The request could not be completed. Please try again.'],
+  ])('shows a plain message for a %i without the server error format', async (status, message) => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status, statusText: 'Raw Status Text' }));
     const err = await request('/api/x').catch((e) => e);
-    expect(err.message).toBe('Request failed');
+    expect(err.status).toBe(status);
+    expect(err.message).toBe(message);
+  });
+
+  it('keeps a message the server wrote itself', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Unexpected server error' } }), { status: 500 }));
+    const err = await request('/api/x').catch((e) => e);
+    expect(err.message).toBe('Unexpected server error');
   });
 
   it('ApiError constructor defaults code to UNKNOWN and message to "Request failed (status)"', () => {

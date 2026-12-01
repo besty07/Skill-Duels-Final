@@ -34,8 +34,8 @@ function createApp({ config, logger, authService, leaderboardService, runtime = 
             directives: {
               defaultSrc: ["'self'"],
               scriptSrc: ["'self'"],
-              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-              fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://api.fontshare.com'],
+              fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.fontshare.com', 'data:'],
               imgSrc: ["'self'", 'data:', 'blob:'],
               connectSrc: ["'self'", 'ws:', 'wss:'],
             },
@@ -72,7 +72,7 @@ function createApp({ config, logger, authService, leaderboardService, runtime = 
   const { requireAuth, requireRole } = createAuthMiddleware(authService);
 
   app.use('/api/health', healthRouter());
-  app.use('/api/auth', authRouter({ config, authService, requireAuth, leaderboardService }));
+  app.use('/api/auth', authRouter({ config, authService, requireAuth, leaderboardService, runtime }));
 
   // Everything below requires a valid token.
   app.use('/api/categories', requireAuth, categoriesRouter());

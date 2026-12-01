@@ -101,7 +101,7 @@ describe('hydration from a stored token', () => {
     expect(resetSocket).toHaveBeenCalled();
   });
 
-  it('also signs out on a network failure during hydration', async () => {
+  it('keeps the token when the server is unreachable during hydration', async () => {
     window.localStorage.setItem(TOKEN_KEY, 'jwt');
     vi.stubGlobal(
       'fetch',
@@ -110,7 +110,8 @@ describe('hydration from a stored token', () => {
       }),
     );
     const { result } = renderHook(() => useAuth(), { wrapper: wrapperWith() });
-    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    await waitFor(() => expect(result.current.status).toBe('unreachable'));
+    expect(window.localStorage.getItem(TOKEN_KEY)).toBe('jwt');
   });
 });
 

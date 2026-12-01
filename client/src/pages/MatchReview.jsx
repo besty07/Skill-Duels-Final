@@ -5,6 +5,7 @@ import { errorMessage, isApiError, matchesApi, qk } from '@/api';
 import { useAuth } from '@/context/AuthContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { Avatar, Skeleton, Tag } from '@/components/ui/Primitives';
 import { outcomeForSummary, outcomeLabel, splitPlayers } from '@/lib/results';
 import { formatDate, formatResponseTime } from '@/lib/time';
@@ -12,23 +13,38 @@ import { formatDate, formatResponseTime } from '@/lib/time';
 export function MatchReview() {
   const { matchId = '' } = useParams();
   const { user } = useAuth();
-  const { data, isLoading, isError, error } = useQuery({ queryKey: qk.match(matchId), queryFn: () => matchesApi.get(matchId), enabled: Boolean(matchId) });
+  const { data, isLoading, isError, error, isFetching, refetch } = useQuery({ queryKey: qk.match(matchId), queryFn: () => matchesApi.get(matchId), enabled: Boolean(matchId) });
   const match = data?.match;
   useDocumentTitle(match ? `Review · ${match.category.name}` : 'Match review');
 
   if (!user) return null;
 
-  if (isError) {
+  if (isError && !data) {
     const forbidden = isApiError(error) && error.status === 403;
+    const retryable = !forbidden && !(isApiError(error) && error.status === 404);
     return (
       <div className="status-screen">
         <div className="inner">
           <span className="code">{forbidden ? '403' : isApiError(error) && error.status === 404 ? '404' : 'ERR'}</span>
           <h1>{forbidden ? 'Not your match' : 'Match unavailable'}</h1>
           <p>{forbidden ? 'Only the two players (and admins) can review a match.' : errorMessage(error)}</p>
-          <Link to="/history" className="btn btn-outline">
-            Back to history
-          </Link>
+          <div className="row">
+            {retryable && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  document.getElementById('main')?.focus();
+                  refetch();
+                }}
+                loading={isFetching}
+              >
+                Try again
+              </Button>
+            )}
+            <Link to="/history" className="btn btn-outline">
+              Back to history
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -52,6 +68,7 @@ export function MatchReview() {
       <Link to="/history" className="btn-link text-sm row" style={{ gap: 4, alignSelf: 'flex-start' }}>
         <ArrowLeft size={14} aria-hidden="true" /> Match history
       </Link>
+      {isError && <Alert kind="error">{errorMessage(error)}</Alert>}
       <header className="page-header">
         <div>
           <p className="eyebrow">

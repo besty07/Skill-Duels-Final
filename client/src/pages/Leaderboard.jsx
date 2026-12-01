@@ -6,6 +6,7 @@ import { errorMessage, leaderboardApi, qk } from '@/api';
 import { useAuth } from '@/context/AuthContext';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Alert } from '@/components/ui/Alert';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Avatar, EmptyState, Pagination, Skeleton, Tabs, Tag } from '@/components/ui/Primitives';
 import { formatXp, ordinal, winRate } from '@/lib/rank';
 
@@ -93,10 +94,12 @@ export function Leaderboard() {
         </div>
       )}
 
-      {active.isError && <Alert kind="error">{errorMessage(active.error)}</Alert>}
+      {active.isError && active.data && <Alert kind="error">{errorMessage(active.error)}</Alert>}
 
-      {active.isLoading ? (
+      {active.isPending ? (
         <Skeleton block style={{ height: '24rem' }} />
+      ) : active.isError && !active.data ? (
+        <ErrorState error={active.error} onRetry={active.refetch} retrying={active.isFetching} />
       ) : (active.data?.entries.length ?? 0) === 0 ? (
         <div className="card">
           <EmptyState icon={<Trophy size={36} aria-hidden="true" />} title={board === 'weekly' ? 'Nobody has duelled this week' : 'The board is empty'} description={board === 'weekly' ? 'Finish one duel and you top the weekly board.' : 'Play a duel to put the first name here.'} action={<Link to="/play" className="btn btn-primary">Find a duel</Link>} />

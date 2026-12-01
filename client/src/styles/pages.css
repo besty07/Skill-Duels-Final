@@ -720,3 +720,19 @@
 .text-error {
   color: var(--color-error);
 }
+
+/* Welcome flow ------------------------------------------------------- */
+.welcome-card {
+  width: 100%;
+  max-width: 32rem;
+  text-align: left;
+}
+
+.welcome-card h1 {
+  font-size: var(--text-xl);
+}
+
+.welcome-actions {
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
