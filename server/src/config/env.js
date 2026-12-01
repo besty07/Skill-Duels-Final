@@ -55,6 +55,8 @@ function loadConfig(overrides = {}) {
     },
     seedOnStart: toBool(env.SEED_ON_START, false),
     serveClient: toBool(env.SERVE_CLIENT, false),
+    // Where the built client is served from. The default is the repository's client/dist.
+    clientDist: env.CLIENT_DIST || path.resolve(__dirname, '../../../client/dist'),
     logLevel: env.LOG_LEVEL || 'info',
     // Express `trust proxy` setting. Off by default; set to e.g. `1` or `loopback` behind a reverse proxy.
     trustProxy: parseTrustProxy(env.TRUST_PROXY),

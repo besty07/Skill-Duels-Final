@@ -86,10 +86,19 @@ function createApp({ config, logger, authService, leaderboardService, runtime = 
 
   // Optionally serve the built React client (single-container deployment).
   if (config.serveClient) {
-    const clientDist = path.resolve(__dirname, '../../client/dist');
+    const { clientDist } = config;
     if (fs.existsSync(clientDist)) {
-      app.use(express.static(clientDist, { index: 'index.html', maxAge: '1h' }));
-      app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+      // Asset names carry a content hash, so a given name never changes and can be kept for good.
+      app.use('/assets', express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y' }));
+      // An asset that is gone (replaced by a newer deploy) must not be answered with the page.
+      app.use('/assets', (_req, res) => res.status(404).type('text').send('Not found'));
+      // Everything else, above all the page that names the assets, is checked on every visit.
+      const revalidate = (res) => res.setHeader('Cache-Control', 'no-cache');
+      app.use(express.static(clientDist, { index: 'index.html', setHeaders: revalidate }));
+      app.get('*', (_req, res) => {
+        revalidate(res);
+        res.sendFile(path.join(clientDist, 'index.html'), { cacheControl: false });
+      });
       logger.info(`serving client from ${clientDist}`);
     } else {
       logger.warn(`SERVE_CLIENT is set but ${clientDist} does not exist (run "npm run build" first)`);

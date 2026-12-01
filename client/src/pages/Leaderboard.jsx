@@ -54,7 +54,7 @@ export function Leaderboard() {
         <div>
           <p className="eyebrow">Rankings</p>
           <h1>Leaderboard</h1>
-          <p>{board === 'global' ? 'Ranked by lifetime XP. Ties break on wins, then seniority.' : `XP earned from duels finished this ISO week (${weekRange}). Resets Monday 00:00 UTC.`}</p>
+          <p>{board === 'global' ? 'Ranked by lifetime XP. Ties break on wins, then seniority.' : `XP earned from duels finished this ISO week${weekRange ? ` (${weekRange})` : ''}. Resets Monday 00:00 UTC.`}</p>
         </div>
         <Tabs
           label="Leaderboard type"
