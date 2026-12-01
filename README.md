@@ -2,7 +2,7 @@
 
 Real-time, head-to-head quiz battles for competitive learning. Two players are matched in a skill category, answer the same timed questions at the same time, see each other's score change live, and earn XP, ranks and badges that feed a global and a weekly leaderboard. Admins manage categories and questions from a built-in panel.
 
-Stack: **React 18 + Vite + TypeScript** (client) · **Node.js + Express + Socket.IO** (server) · **MongoDB + Mongoose** (persistence) · **JWT** (auth).
+Stack: **React 18 + Vite + JavaScript** (client) · **Node.js + Express + Socket.IO** (server) · **MongoDB + Mongoose** (persistence) · **JWT** (auth).
 
 This README covers local setup, the two-browser demo, admin bootstrap, commands, architecture and known limitations. Deeper references live in [`docs/`](docs/) — see [Documentation index](#documentation-index).
 
@@ -36,7 +36,7 @@ Requirement IDs refer to the project specification. "In code" means the implemen
 | FR-01 | Register and log in | Must | `POST /api/auth/register`, `POST /api/auth/login`, bcrypt + JWT (`server/src/services/authService.js`) |
 | FR-02 | XP and rank on profile | Must | `User.xp`, tier + position computed server-side (`services/rankService.js`, `services/leaderboardService.js`), `GET /api/profile` |
 | FR-03 | Two-player quiz matches | Must | Queue and private-room matchmaking (`server/src/game/matchmaking.js`), `Match` with exactly two players |
-| FR-04 | Countdown timer per question | Must | Server-owned deadline per phase (`server/src/game/engine.js`); client timer is display-only (`client/src/hooks/useCountdown.ts`) |
+| FR-04 | Countdown timer per question | Must | Server-owned deadline per phase (`server/src/game/engine.js`); client timer is display-only (`client/src/hooks/useCountdown.js`) |
 | FR-05 | Live score updates for both players | Must | `match:score` broadcast to the match room on every accepted answer |
 | FR-06 | Global leaderboard by XP | Must | `GET /api/leaderboard/global`, indexed `xp desc, wins desc, createdAt asc` |
 | FR-07 | Weekly rankings | Should | `GET /api/leaderboard/weekly`, `WeeklyScore` collection keyed by ISO week |
@@ -260,7 +260,7 @@ Root scripts (`package.json`, npm workspaces `server` + `client`):
 | `npm run dev` | Server (nodemon, :4000) + client (Vite, :5173) in one terminal. |
 | `npm run dev:server` / `npm run dev:client` | Each half alone. |
 | `npm start` | Production-style server: `node server/src/index.js` (no watch). |
-| `npm run build` | Type-checks and builds the client into `client/dist`. |
+| `npm run build` | Builds the client into `client/dist`. |
 | `npm run seed` | Seeds demo content and accounts (see above). |
 | `npm test` | Server test suite (Jest). |
 | `npm run test:client` | Client test suite (Vitest). |
@@ -269,7 +269,7 @@ Root scripts (`package.json`, npm workspaces `server` + `client`):
 
 Server (`cd server`): `npm run dev`, `npm start`, `npm run seed`, `npm run seed:reset`, `npm test`, `npm run test:watch`, `npm run lint`.
 
-Client (`cd client`): `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:watch`.
+Client (`cd client`): `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm test`, `npm run test:watch`.
 
 ### Server tests
 
@@ -289,7 +289,7 @@ npm test                 # from root, or: cd server && npm test
 npm run test:client      # from root, or: cd client && npm test
 ```
 
-Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/` and are type-checked separately (`tsconfig.test.json`) so they never block the production build. Lint includes `eslint-plugin-jsx-a11y`.
+Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/`. Lint includes `eslint-plugin-jsx-a11y`.
 
 ### End-to-end smoke test against a running server
 
@@ -337,12 +337,12 @@ skillduels/
 │  ├─ test/                node --test suites (HTTP API, realtime)
 │  └─ Dockerfile           multi-stage production image (build from repo root)
 └─ client/
-   ├─ vite.config.ts       dev proxy → :4000, Vitest config
+   ├─ vite.config.js       dev proxy → :4000, Vitest config
    └─ src/
-      ├─ main.tsx          providers: React Query, Theme, Auth, Socket, Toast, Router
-      ├─ App.tsx           routes + guards (RedirectIfAuthed, RequireAuth, RequireAdmin)
-      ├─ api/              fetch wrapper (Bearer token, error envelope) + typed endpoint functions
-      ├─ lib/socket.ts     Socket.IO singleton (auth: { token }), typed events, clock offset
+      ├─ main.jsx          providers: React Query, Theme, Auth, Socket, Toast, Router
+      ├─ App.jsx           routes + guards (RedirectIfAuthed, RequireAuth, RequireAdmin)
+      ├─ api/              fetch wrapper (Bearer token, error envelope) + endpoint functions
+      ├─ lib/socket.js     Socket.IO singleton (auth: { token }), clock offset
       ├─ lib/              time, validation, rank, results, storage helpers (pure, unit-tested)
       ├─ context/          Auth, Socket, Theme, Toast
       ├─ hooks/            useCountdown (server-deadline driven), useMatch (battle state), useDocumentTitle

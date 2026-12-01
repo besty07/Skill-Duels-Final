@@ -78,7 +78,7 @@ Keyboard-only variant (NFR-07): every step is reachable with Tab/Enter; in the b
 
 | Take | Why not shipped |
 |---|---|
-| run 1 | Admin form lost every keystroke after the first — a real client bug (`Dialog.tsx` focus effect re-ran on each re-render). Reported as I2; **fixed by the frontend owner** before run 3. |
+| run 1 | Admin form lost every keystroke after the first — a real client bug (`Dialog.jsx` focus effect re-ran on each re-render). Reported as I2; **fixed by the frontend owner** before run 3. |
 | run 2 | Battle heading gained a hidden "Question N of 7:" prefix after run 1; the recorder's answer lookup missed, both players answered option 1 everywhere, and scores stayed 0 — nothing to show for AC-02. Recorder fixed. |
 | run 3 | Admin tried to add a question whose text already existed from run 2; the server correctly returned `409 CONFLICT` and the dialog showed "Duplicate question". The recorder now picks an unused question text. |
 | **run 4** | **Clean.** `timeline.json`: `admin_question_saved {dialogClosed: true, appearedInList: true, formError: null}`, `end {fieldsFilledInsteadOfTyped: 0}`. |

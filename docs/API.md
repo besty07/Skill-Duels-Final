@@ -19,7 +19,7 @@ interface is `docs/CONTRACT.md`; requirement IDs (FR/NFR/AC) come from
 | Base URL (dev) | `http://localhost:4000` (`PORT`, default 4000) | `config/env.js` |
 | HTTP prefix | `/api` — unknown `/api/*` paths return `404 NOT_FOUND` (`"No route for GET /api/x"`) | `app.js` |
 | Socket.IO | same HTTP server, default namespace `/`, path `/socket.io`, `pingInterval` 10 s, `pingTimeout` 20 s | `game/socket.js` |
-| Vite dev proxy | `http://localhost:5173` proxies `/api` and `/socket.io` to the server; client may set `VITE_API_URL` | `client/vite.config.ts`, `client/src/api/http.ts` |
+| Vite dev proxy | `http://localhost:5173` proxies `/api` and `/socket.io` to the server; client may set `VITE_API_URL` | `client/vite.config.js`, `client/src/api/http.js` |
 | Content type | `application/json`; body limit **200 kB** → `413` on overflow | `app.js` |
 | Auth | `Authorization: Bearer <JWT>`; HS256, `JWT_SECRET`, lifetime `JWT_EXPIRES_IN` (default `7d`) | `services/authService.js` |
 | Role check | `requireAuth` loads the user from MongoDB on **every** request — role changes take effect immediately, not at token expiry | `middleware/auth.js` |
@@ -930,8 +930,8 @@ Repo-level `.env` is loaded first, then `server/.env` overrides it.
 
 - Route mounting verified in `server/src/app.js` (lines mounting `/api/health`, `/api/auth`, `/api/categories`,
   `/api/leaderboard`, `/api/profile`, `/api/matches`, `/api/badges`, `/api/admin`).
-- The React client's API module (`client/src/api/index.ts`) uses **exactly** these paths and response
-  keys; the socket layer (`client/src/lib/socket.ts`, `client/src/context/SocketContext.tsx`) subscribes to
+- The React client's API module (`client/src/api/index.js`) uses **exactly** these paths and response
+  keys; the socket layer (`client/src/lib/socket.js`, `client/src/context/SocketContext.jsx`) subscribes to
   `session:ready`, `queue:status`, `room:status`, `match:state`, `match:score`, `match:presence` — all emitted by the server.
 - Automated coverage exists in `server/tests/core.flow.test.js` (health public / everything else 401;
   register-login-me validation & conflicts; admin CRUD role protection and no `correctIndex` leak to

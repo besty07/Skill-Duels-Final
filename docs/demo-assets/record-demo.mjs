@@ -158,7 +158,7 @@ async function registerViaUi(page, u) {
   await typeInto(page, tid('input-username'), u.username);
   await typeInto(page, tid('input-email'), u.email);
   await typeInto(page, tid('input-password'), u.password);
-  // Confirm-password field (data-testid="input-confirm-password" in client/src/pages/auth/Register.tsx).
+  // Confirm-password field (data-testid="input-confirm-password" in client/src/pages/auth/Register.jsx).
   for (const sel of [tid('input-confirm-password'), tid('input-password-confirm')]) {
     if (await page.locator(sel).count()) { await typeInto(page, sel, u.password); break; }
   }
@@ -247,7 +247,7 @@ async function waitForNewQuestion(page, prevText, timeout = 40000) {
 
 async function isFinished(page) {
   return page.evaluate(() => {
-    if (document.querySelector('[data-testid="result-panel"]')) return true; // components/battle/ResultPanel.tsx
+    if (document.querySelector('[data-testid="result-panel"]')) return true; // components/battle/ResultPanel.jsx
     const t = document.body.innerText || '';
     return /victory|you won|you win|defeat|you lost|draw|match (over|complete|finished)/i.test(t) && !document.querySelector('[data-testid="option-0"]:not([disabled])');
   });
@@ -432,7 +432,7 @@ async function answer(page, q, key, { prefer = 'correct' } = {}) {
       await C.page.locator(tid('button-add-question')).first().click();
       await C.page.waitForSelector(tid('input-question-text'), { timeout: 10000 });
       mark('admin_question_form_open');
-      // Category select (data-testid="select-question-category" in pages/admin/AdminQuestions.tsx)
+      // Category select (data-testid="select-question-category" in pages/admin/AdminQuestions.jsx)
       const catSelect = C.page.locator(`${tid('select-question-category')}, #qf-category`).first();
       if (await catSelect.count()) { try { await catSelect.selectOption({ label: CATEGORY_NAME }); } catch (e) { note(`admin category select: ${e.message}`); } }
       await sleep(400);

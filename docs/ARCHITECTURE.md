@@ -19,7 +19,7 @@ The system is built the way the spec demands: a **single authoritative server** 
 ```
 Browser (React 18 + Vite, TS)                        Node 20 (single process)                     MongoDB
 ┌──────────────────────────────┐   HTTPS /api/*     ┌──────────────────────────────────────┐    ┌─────────────┐
-│ AuthContext ── api/http.ts ──┼───────────────────▶│ app.js: helmet, cors(CLIENT_ORIGIN),  │    │ users       │
+│ AuthContext ── api/http.js ──┼───────────────────▶│ app.js: helmet, cors(CLIENT_ORIGIN),  │    │ users       │
 │   Bearer <JWT> on every call │   JSON envelope    │  express.json 200kb, rate-limit       │───▶│ categories  │
 │ React Query caches           │◀───────────────────┤  /api/auth  (public: register/login)  │    │ questions   │
 │                              │                    │  /api/{categories,leaderboard,profile,│    │ matches     │
@@ -33,8 +33,8 @@ Browser (React 18 + Vite, TS)                        Node 20 (single process)   
       prod: Express serves client/dist (SERVE_CLIENT)
 ```
 
-* **HTTP**: `client/src/api/http.ts` → relative `/api/...` with `Authorization: Bearer` (`getToken()` from `lib/storage`). Errors are the contract envelope `{ error: { code, message, details } }`; a 401 fires `onUnauthorized` → `AuthContext.logout` (`client/src/context/AuthContext.tsx:77`).
-* **Socket**: `client/src/lib/socket.ts:53-61` connects same-origin with `auth: { token }`; the server authenticates in `io.use` (`server/src/game/socket.js:22-37`; token from `auth` or `Authorization` header only — the query string is no longer accepted). Each socket joins room `user:<id>` (`socket.js:68`) and receives `session:ready` with `activeMatchId / queue / room` (`socket.js:79-86`) so a refreshed tab resynchronises without client-side state.
+* **HTTP**: `client/src/api/http.js` → relative `/api/...` with `Authorization: Bearer` (`getToken()` from `lib/storage`). Errors are the contract envelope `{ error: { code, message, details } }`; a 401 fires `onUnauthorized` → `AuthContext.logout` (`client/src/context/AuthContext.jsx:77`).
+* **Socket**: `client/src/lib/socket.js:53-61` connects same-origin with `auth: { token }`; the server authenticates in `io.use` (`server/src/game/socket.js:22-37`; token from `auth` or `Authorization` header only — the query string is no longer accepted). Each socket joins room `user:<id>` (`socket.js:68`) and receives `session:ready` with `activeMatchId / queue / room` (`socket.js:79-86`) so a refreshed tab resynchronises without client-side state.
 * **Routers → models**: `server/src/app.js:74-85` mounts `/api/health`, `/api/auth` (public), then every other router behind `requireAuth` and `/api/admin` behind `requireRole('admin')`. `requireAuth` re-loads the user from MongoDB on every request (role changes take effect immediately on HTTP).
 * **Match engine**: `server/src/game/engine.js` keeps live matches in process memory (`matches`, `userMatch`, `pending`, `unsettled` — `engine.js:26-29`), runs one `setTimeout` per phase (`schedule`, `:196-208`), snapshots the sampled questions **onto the Match document at creation** (`:129-153`), persists each accepted answer with a guarded `$push`/`$inc` before acking (`:376-399`), and hands the finished match to `resultService.finalize` with a retry ladder `[0, 1, 3, 7] s` (`:252-292`, `FINALIZE_RETRY_DELAYS_MS` `:30`). If no result can be obtained the match is parked in `unsettled`, players get `match:state { phase:'finished', resultPending:true }` (`:67,282`), and the sweep's `settleUnsettled()` (`:313-331`) re-emits `match:finished` once the database answers.
 * **Result service**: `server/src/game/resultService.js` — compare-and-set `active → finalizing` (`:33-37`), compute once and persist the computation on the Match before touching any user (`:82-150`), apply `$inc` per user/weekly row guarded by `settledMatchIds` (`:152-195`), commit `finalizing → finished` (`:198`). A boot sweep resumes `finalizing` and abandons `active` leftovers (`:232-261`, `server/src/server.js:48`); a 15 s periodic sweep retries unsettled matches and, every fourth tick, resumes `finalizing` documents older than 30 s (`server.js:52-70`).
@@ -49,7 +49,7 @@ queue:join / room:join ──▶ createMatch ──▶ countdown ──▶ quest
                                                              └ deadline + 150 ms grace → QUESTION_CLOSED
 ```
 
-Every `match:state` carries `serverTime`, `phaseStartedAt`, `phaseEndsAt` and (in `question`) `question.endsAt`; `correctIndex`/`explanation` appear only in `reveal` (`engine.js:51-90 stateFor`). The client never computes a deadline — `lib/time.ts` keeps a server-clock offset and `useCountdown` renders the remaining time (`client/src/hooks/useCountdown.ts`), so AC-03 is enforced by the server and merely displayed by the client.
+Every `match:state` carries `serverTime`, `phaseStartedAt`, `phaseEndsAt` and (in `question`) `question.endsAt`; `correctIndex`/`explanation` appear only in `reveal` (`engine.js:51-90 stateFor`). The client never computes a deadline — `lib/time.js` keeps a server-clock offset and `useCountdown` renders the remaining time (`client/src/hooks/useCountdown.js`), so AC-03 is enforced by the server and merely displayed by the client.
 
 ---
 
@@ -91,7 +91,7 @@ Nothing of consequence is decided on the client. The one place the client holds 
 | NFR-03 | Security | **Done** | All non-auth routes behind JWT; admin behind role; secrets via env; `.env.example` only; production guards; redacted URI log |
 | NFR-04 | Durability on disconnect | **Done** | Answer persisted before ack & write verified (`matchedCount`); in-flight writes drained before finalisation; reconnect restores state (jest "reconnect mid-match") |
 | NFR-05/06/07 | UX / responsive / a11y | **Present, not audited here** | Covered by `docs/ACCESSIBILITY.md` |
-| NFR-08 | Maintainability | **Done** | Layered server (`routes → services/game → models`), typed client contract (`types/index.ts` mirrors CONTRACT), README, docs |
+| NFR-08 | Maintainability | **Done** | Layered server (`routes → services/game → models`), client contract defined in `docs/CONTRACT.md`, README, docs |
 | AC-01 | Same question set for both | **Verified** | Snapshot on Match; driver compared both players' question text/options |
 | AC-02 | Opponent sees score without refresh | **Verified** | `match:score` received by the non-answering socket |
 | AC-03 | Countdown zero closes & advances | **Verified** | Reveal arrives without the second player answering; late answer → `QUESTION_CLOSED` |
@@ -99,7 +99,7 @@ Nothing of consequence is decided on the client. The one place the client holds 
 | AC-05 | Leaderboard ordered by XP | **Verified** | `/api/leaderboard/global` order; `me.position` |
 | AC-06 | New admin question available next match | **Verified** | `$sample` at creation reads current `isActive` questions; jest "admin content → match" |
 
-Test evidence (isolated copies, no project files touched): server jest **12/12** (isolated copy, mongodb-memory-server); client `tsc -b` **clean**, vitest **220/223** (3 failures are test-side: a hoisted `vi.mock` ordering error in `useMatch.test.tsx`, two expectation mismatches in `ui-primitives.test.tsx`).
+Test evidence (isolated copies, no project files touched): server jest **12/12** (isolated copy, mongodb-memory-server); client `tsc -b` **clean**, vitest **220/223** (3 failures are test-side: a hoisted `vi.mock` ordering error in `useMatch.test.jsx`, two expectation mismatches in `ui-primitives.test.jsx`).
 
 ---
 
@@ -109,16 +109,16 @@ Severity reflects user impact in the current tree. Each item names exact files a
 
 ### #1 — Client "active match" lock is cleared only by the Battle page, and only when a result arrived  (**Medium**, client)
 
-**Where.** `client/src/context/SocketContext.tsx:100-102` — `onMatchState` sets `activeMatchId` when `status === 'active'` but never clears it; there is no `match:finished` listener in the context. The only clearing call is `client/src/pages/Battle.tsx:85-95`, and it runs only when `result` is non-null. The server's new "unsettled" path (§7) deliberately sends `match:state { phase:'finished', resultPending:true, result:null }` and **no** `match:finished` until the database answers (`server/src/game/engine.js:278-283`); the client has no notion of `resultPending` (no occurrence under `client/src`), and `client/src/types/index.ts:237` types `MatchResultPlayer.outcome` as non-null although abandoned matches carry `null`.
+**Where.** `client/src/context/SocketContext.jsx:100-102` — `onMatchState` sets `activeMatchId` when `status === 'active'` but never clears it; there is no `match:finished` listener in the context. The only clearing call is `client/src/pages/Battle.jsx:85-95`, and it runs only when `result` is non-null. The server's new "unsettled" path (§7) deliberately sends `match:state { phase:'finished', resultPending:true, result:null }` and **no** `match:finished` until the database answers (`server/src/game/engine.js:278-283`); the client has no notion of `resultPending` (no occurrence under `client/src`), and the client assumes `MatchResultPlayer.outcome` is non-null although abandoned matches carry `null`.
 
 **Effect.**
-1. A player who navigates away from `/battle/:id` before the match ends (dashboard, leaderboard — the socket stays connected) keeps a stale `activeMatchId`: the lobby shows "match in progress / Rejoin" and disables *Find match* / *Create room* (`pages/Lobby.tsx:135,196,240,266`) until they click Rejoin or reload. Server state is correct (`session:ready.activeMatchId` would be `null`).
-2. During an unsettled finalisation `Battle.tsx:262-268` shows "Finalising the result…" — correct — but with no explanation, no give-up path, and no fallback fetch of `GET /api/matches/:id`; if the player leaves the page meanwhile, the eventual `match:finished` has no listener and case 1 applies permanently for that session.
+1. A player who navigates away from `/battle/:id` before the match ends (dashboard, leaderboard — the socket stays connected) keeps a stale `activeMatchId`: the lobby shows "match in progress / Rejoin" and disables *Find match* / *Create room* (`pages/Lobby.jsx:135,196,240,266`) until they click Rejoin or reload. Server state is correct (`session:ready.activeMatchId` would be `null`).
+2. During an unsettled finalisation `Battle.jsx:262-268` shows "Finalising the result…" — correct — but with no explanation, no give-up path, and no fallback fetch of `GET /api/matches/:id`; if the player leaves the page meanwhile, the eventual `match:finished` has no listener and case 1 applies permanently for that session.
 
 **Remediation.**
-* `SocketContext.tsx`: add `socket.on('match:finished', (ev) => setActiveMatchId((cur) => (cur === ev.matchId ? null : cur)))` next to the existing listeners, and make `onMatchState` clear the id when `state.status !== 'active' && !state.resultPending && state.matchId === cur`.
-* `types/index.ts`: add `resultPending: boolean` to `MatchState` (CONTRACT §3.4 already documents it); `:237` `outcome: Outcome | null`.
-* `Battle.tsx`: when `state.resultPending`, show "Your answers are saved — the result is being recorded" and a *Back to lobby* button that calls `clearActiveMatch`; keep listening for `match:finished` from any page (e.g., a toast from `SocketContext`) so the XP update is visible wherever the player is.
+* `SocketContext.jsx`: add `socket.on('match:finished', (ev) => setActiveMatchId((cur) => (cur === ev.matchId ? null : cur)))` next to the existing listeners, and make `onMatchState` clear the id when `state.status !== 'active' && !state.resultPending && state.matchId === cur`.
+* Client contract: treat `MatchState.resultPending` as documented in CONTRACT §3.4, and allow `outcome` to be null.
+* `Battle.jsx`: when `state.resultPending`, show "Your answers are saved — the result is being recorded" and a *Back to lobby* button that calls `clearActiveMatch`; keep listening for `match:finished` from any page (e.g., a toast from `SocketContext`) so the XP update is visible wherever the player is.
 
 ### #2 — Unsettled-match recovery *waits* on a half-finalised document instead of resuming it  (**Low–Medium**, server; the bulk of this item was fixed at 13:02, see §7)
 
@@ -133,7 +133,7 @@ Severity reflects user impact in the current tree. Each item names exact files a
 
 ### #3 — A partner's `ALREADY_IN_MATCH` is relayed to the caller with the partner's `matchId`; the client treats it as its own  (**Low–Medium**, server + client)
 
-**Where.** `server/src/game/engine.js:106-110` throws `ALREADY_IN_MATCH` with `{ matchId }` for *either* user of a pair; `matchmaking.js:72-80` and `:116-125` rethrow unchanged to the caller's ack. On the client, `SocketContext.tsx:143` and `:163` do `if (err.code === 'ALREADY_IN_MATCH' && err.matchId) setActiveMatchId(err.matchId)` and `Lobby.tsx:96` navigates to `/battle/<that id>`.
+**Where.** `server/src/game/engine.js:106-110` throws `ALREADY_IN_MATCH` with `{ matchId }` for *either* user of a pair; `matchmaking.js:72-80` and `:116-125` rethrow unchanged to the caller's ack. On the client, `SocketContext.jsx:143` and `:163` do `if (err.code === 'ALREADY_IN_MATCH' && err.matchId) setActiveMatchId(err.matchId)` and `Lobby.jsx:96` navigates to `/battle/<that id>`.
 The window that leaves a stale queue entry still exists: `matchmaking.js:86-112` runs `assertFree` at `:87` **before** the awaits at `:88-89`, checks `queue.has(uid)` only at `:92` (after them) and `queue.set` at `:109` without re-running `assertFree`. A user already in the queue who sends a second `queue:join` (two tabs / double click — the per-user lock at `:34-43` only serialises *in-flight* calls) can be paired by someone else during those awaits and then re-queued while in a live match.
 
 **Effect.** The *next* joiner is handed the stale user's match id, navigates to it and lands on "Not your duel" (`NOT_PARTICIPANT`); they must click *Find match* again (the stale entry is removed by then). No data corruption — the partial unique index and `pending` set keep the invariant — but it is a confusing hop that originates in the server relaying another user's error.
@@ -141,13 +141,13 @@ The window that leaves a stale queue entry still exists: `matchmaking.js:86-112`
 **Remediation.**
 * `matchmaking.js`: move `if (queue.has(uid)) throw ALREADY_QUEUED` above `:88`, and call `assertFree(user)` again immediately before `:109` and before `startMatch` at `:117`.
 * In both `catch` blocks (`:118`, `:188`): `if (err.code === 'ALREADY_IN_MATCH' && err.matchId !== engine.activeMatchFor(uid)) { /* partner was busy */ queue.delete(partner.userId); throw socketError('PARTNER_UNAVAILABLE', 'Your opponent became unavailable, please try again'); }` (or simply retry the pairing loop once). Add `PARTNER_UNAVAILABLE` to CONTRACT §3.2.
-* Client (`SocketContext.tsx:143,163`): only adopt `err.matchId` when it equals the `activeMatchId` reported by the latest `session:ready`, or when the message/code indicates the caller — never blindly.
+* Client (`SocketContext.jsx:143,163`): only adopt `err.matchId` when it equals the `activeMatchId` reported by the latest `session:ready`, or when the message/code indicates the caller — never blindly.
 
 ### #4 — Socket event handlers are registered after an `await` on connect  (**Low**, server, latent)
 
 **Where.** `server/src/game/socket.js:65-122`: the reconnect block `await engine.attach(...)` (`:87-94`) runs before `handle(socket, 'queue:join' …)` through `'ping:time'` (`:97-122`) are attached.
 
-**Effect.** Today `attach()` for an in-memory match resolves in a microtask, so no event can slip in between; but `attach()` already has an asynchronous DB path (`engine.js:451`) and #2's remediation adds another. The moment that path is taken on connect, any event the client emits right after `connect` (the client does emit `match:join` immediately — `useMatch.ts`) is silently dropped: no ack, 8 s client timeout, "Could not join the duel".
+**Effect.** Today `attach()` for an in-memory match resolves in a microtask, so no event can slip in between; but `attach()` already has an asynchronous DB path (`engine.js:451`) and #2's remediation adds another. The moment that path is taken on connect, any event the client emits right after `connect` (the client does emit `match:join` immediately — `useMatch.js`) is silently dropped: no ack, 8 s client timeout, "Could not join the duel".
 
 **Remediation.** Register all `handle(...)` calls and the `disconnect` listener first (they are synchronous), then run the `session:ready` / reattach block. Zero behaviour change otherwise.
 
@@ -176,7 +176,7 @@ The window that leaves a stale queue entry still exists: `matchmaking.js:86-112`
 | S-6 | Weekly tie-break | `updatedAt asc` is not stable across equal rows; use `userId asc` as the final key (`leaderboardService.js`). | server |
 | S-7 | Client tests | 3 vitest failures are test-side (hoisted `vi.mock` referencing a top-level class; two assertions out of date with the primitives). | frontend-tests |
 | S-8 | Timer semantics | `MATCH_QUESTION_MS` only applies when a question lacks `timeLimitMs` (schema min 5000); CONTRACT §4 now says so and adds `MATCH_QUESTION_MS_CAP` — make the root `.env.example` comment match. | readme / operations |
-| S-9 | Disconnected opponent | Timers keep running while a player is offline (by design, CONTRACT §3.5); UI explains it (`Battle.tsx:179-188`). Consider pausing the *first* question's start if a player has not yet attached, to avoid a dead first question on slow devices. | gameplay (rule decision) |
+| S-9 | Disconnected opponent | Timers keep running while a player is offline (by design, CONTRACT §3.5); UI explains it (`Battle.jsx:179-188`). Consider pausing the *first* question's start if a player has not yet attached, to avoid a dead first question on slow devices. | gameplay (rule decision) |
 
 ---
 
@@ -189,7 +189,7 @@ The window that leaves a stale queue entry still exists: `matchmaking.js:86-112`
 | Non-atomic XP/stats (`$set` of whole `stats`) | Read-modify-write | `$inc`/`$max` + `settledMatchIds` guards on `users` and `weeklyscores` (`resultService.js:159-194`, `User.js:42`, `WeeklyScore.js:13`) |
 | Answer write result ignored / in-flight writes lost at finish | Ack could lie | `matchedCount` checked with rollback (`engine.js:386-391`); `pendingWrites` drained before `finalize` (`:264`) |
 | Stale handshake user for `xpBefore` / `players[].xp` | Stale from 2nd match | Fresh `User.find` per match (`engine.js:121-124`) |
-| Vite proxy fallback `:5000` vs server `:4000`; smoke script event names | Mismatch | `vite.config.ts:13` → `http://localhost:4000`; `scripts/smoke.mjs:88-109` uses contract names |
+| Vite proxy fallback `:5000` vs server `:4000`; smoke script event names | Mismatch | `vite.config.js:13` → `http://localhost:4000`; `scripts/smoke.mjs:88-109` uses contract names |
 | Token accepted from `?token=` query | Logged by proxies | Removed (`socket.js:24-27`) |
 | `jwt.verify` without `algorithms` | Alg confusion risk | `algorithms: ['HS256'], issuer` (`authService.js:25`) |
 | `MONGO_URI` logged verbatim | Credentials in logs | Redacted (`index.js:20`) |
@@ -214,4 +214,4 @@ The window that leaves a stale queue entry still exists: `matchmaking.js:86-112`
 
 * **Q1 — Who owns the state machine?** `server/src/game/engine.js` exclusively; `matchmaking.js` only decides *who* plays and delegates creation; `resultService.js` is the only writer of outcomes/XP; sockets never mutate state directly.
 * **Q2 — Are questions snapshotted?** Yes — sampled with `$sample` from `isActive` questions at creation and copied onto `Match.questions` (`engine.js:129-153`); later admin edits never affect a running match, and the next match sees them (AC-06).
-* **Q3 — Shared events module?** No shared package; the contract lives in `docs/CONTRACT.md` and is mirrored by `client/src/types/index.ts` + `client/src/lib/socket.ts` (typed event maps). Names match on both sides today; S-1 lists the small payload/type drifts.
+* **Q3 — Shared events module?** No shared package; the contract lives in `docs/CONTRACT.md` and is consumed by `client/src/lib/socket.js`. Names match on both sides today; S-1 lists the small payload/type drifts.
