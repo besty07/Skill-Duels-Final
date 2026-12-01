@@ -4,7 +4,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { asyncHandler } = require('../utils/asyncHandler');
 
-function authRouter({ config, authService, requireAuth, leaderboardService }) {
+function authRouter({ config, authService, requireAuth, leaderboardService, runtime = {} }) {
   const router = express.Router();
 
   const makeLimiter = (windowMs, limit) =>
@@ -28,7 +28,7 @@ function authRouter({ config, authService, requireAuth, leaderboardService }) {
     asyncHandler(async (req, res) => {
       const { username, email, password } = req.body || {};
       const { user, token } = await authService.register({ username, email, password });
-      res.status(201).json({ token, user: user.toPublic({ includeEmail: true, position: await leaderboardService.positionOf(user) }) });
+      res.status(201).json({ token, user: user.toPublic({ includeEmail: true, includePrivate: true, position: await leaderboardService.positionOf(user) }) });
     }),
   );
 
@@ -38,7 +38,18 @@ function authRouter({ config, authService, requireAuth, leaderboardService }) {
     asyncHandler(async (req, res) => {
       const { email, password } = req.body || {};
       const { user, token } = await authService.login({ email, password });
-      res.json({ token, user: user.toPublic({ includeEmail: true, position: await leaderboardService.positionOf(user) }) });
+      res.json({ token, user: user.toPublic({ includeEmail: true, includePrivate: true, position: await leaderboardService.positionOf(user) }) });
+    }),
+  );
+
+  // Signs the user out everywhere: revokes all tokens and drops their live sockets.
+  router.post(
+    '/logout',
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      await authService.revokeSessions(req.user._id);
+      runtime.io?.in(`user:${req.user._id.toString()}`).disconnectSockets(true);
+      res.status(204).end();
     }),
   );
 
@@ -46,7 +57,7 @@ function authRouter({ config, authService, requireAuth, leaderboardService }) {
     '/me',
     requireAuth,
     asyncHandler(async (req, res) => {
-      res.json({ user: req.user.toPublic({ includeEmail: true, position: await leaderboardService.positionOf(req.user) }) });
+      res.json({ user: req.user.toPublic({ includeEmail: true, includePrivate: true, position: await leaderboardService.positionOf(req.user) }) });
     }),
   );
 

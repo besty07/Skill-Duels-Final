@@ -1,4 +1,4 @@
-# SkillDuels — API & Realtime Contract (v1.3)
+# SkillDuels — API & Realtime Contract (v1.4)
 
 This document is the single source of truth for the HTTP API and Socket.IO protocol
 between the Express/Socket.IO server (`server/`), the React client (`client/`), and
@@ -22,10 +22,11 @@ updated **together** with the code in the same change.
 - JWT bearer tokens: `Authorization: Bearer <token>`.
 - Tokens are HS256 (algorithm pinned on verify), signed with `JWT_SECRET`, issuer `skillduels`
   (`iss` is required on verify), expiring after `JWT_EXPIRES_IN` (default `1d`).
-  Payload: `{ sub: <userId>, role: "player" | "admin", iss: "skillduels", iat, exp }`.
+  Payload: `{ sub: <userId>, role: "player" | "admin", tv: <tokenVersion>, iss: "skillduels", iat, exp }`.
   The role used for authorisation is always re-read from the database on every request,
-  so a promotion/demotion takes effect immediately; there is no refresh token or
-  server-side revocation (prototype limitation).
+  so a promotion/demotion takes effect immediately; there is no refresh token.
+- `tv` must equal the user's current token version (a token without `tv` counts as `0`).
+  `POST /api/auth/logout` increments it, which revokes every token that user holds.
 - **Every** `/api` route requires a valid token except:
   `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/health`.
 - Routes under `/api/admin/**` additionally require `role === "admin"`.
@@ -77,7 +78,8 @@ in a named key (`categories`, `entries`, `matches`, ...).
     "currentWinStreak": 2, "bestWinStreak": 4,
     "dailyStreak": 3, "lastPlayedAt": 1700000000000
   },
-  "createdAt": 1699990000000
+  "createdAt": 1699990000000,
+  "onboardingPending": false             // only present for the user themself (never for admins viewing others)
 }
 ```
 
@@ -149,9 +151,10 @@ until the reveal phase of a match (§3.4).
 | POST   | `/api/auth/register` | `{ username, email, password }`    | `201 { token, user }`                  |
 | POST   | `/api/auth/login`    | `{ email, password }` (`email` may also be a username) | `200 { token, user }` |
 | GET    | `/api/auth/me`       | —                                  | `200 { user }`                         |
+| POST   | `/api/auth/logout`   | — (bearer)                         | `204`; revokes all of the user's tokens and disconnects their sockets |
 
 Validation: `username` 3–20 chars `[a-zA-Z0-9_]`, unique (case-insensitive); `email`
-valid & unique (case-insensitive); `password` ≥ 8 chars. Duplicate → `409 CONFLICT`
+valid & unique (case-insensitive); `password` ≥ 8 chars and ≤ 72 bytes (UTF-8). Duplicate → `409 CONFLICT`
 (`details.username` / `details.email`). Wrong credentials → `401 UNAUTHORIZED`.
 Rate limits (per IP, `429 RATE_LIMITED`, disabled when `NODE_ENV=test`): login 30 per
 15 min, register 30 per hour, all of `/api` 1200 per 15 min. IPs are taken from the socket
@@ -202,6 +205,7 @@ the sum of `xpEarned` from matches finished in that week (bonus XP included).
 | ------ | ---------------------------------- | ------------------------------------------------------------------------ |
 | GET    | `/api/profile`                     | `200 { user, weekly: { weekKey, xpEarned, matchesPlayed, wins }, recentMatches: [MatchSummary] (≤5) }` |
 | GET    | `/api/profile/history?page&limit`  | `200 { matches: [MatchSummary], page, limit, total }` (newest first)     |
+| POST   | `/api/profile/onboarding`          | `204` — marks the caller's welcome flow as done (`onboardingPending: false`) |
 | GET    | `/api/profile/:userId`             | `200 { user, weekly, recentMatches }` — public view (no email)           |
 | GET    | `/api/matches/:matchId`            | `200 { match }` — participants or admin only (`403` otherwise)           |
 
@@ -272,6 +276,8 @@ const socket = io("http://localhost:4000", { auth: { token }, transports: ["webs
 ```
 
 - Missing/invalid token → `connect_error` with `err.message === "UNAUTHORIZED"`.
+- Logout disconnects the user's sockets from the server side (`disconnect` reason
+  `"io server disconnect"`); clients re-check the session and only reconnect if it is still valid.
 - On successful connect the server emits `session:ready`:
   `{ userId, username, serverTime, activeMatchId: string | null, queue: { categoryId, queuedAt } | null, room: { code, categoryId, createdAt } | null }`.
   If `activeMatchId` is set, the socket has already been re-attached to that match and a
@@ -486,7 +492,7 @@ the previous UTC day and resets to 1 after a gap.
 | `MATCH_QUESTION_MS`   | `15000`                                   | Default when a question has no `timeLimitMs` |
 | `MATCH_QUESTION_MS_CAP` | `0` (off)                               | If > 0, every question's time limit is capped at this value (tests / blitz mode) |
 | `ROOM_TTL_MS`         | `600000`                                  |                                         |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | unset              | If set, an admin is **created** on boot when the email is unused. An existing non-admin account is never promoted (logged warning). An existing admin's password is synced. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | unset              | If set, an admin is **created** on boot when the email is unused. An existing non-admin account is never promoted (logged warning). An existing admin's password is synced. A new admin's password must be 8 characters to 72 bytes. |
 | `SEED_ON_START`       | `false`                                   | If `true`, runs the seed when the DB is empty. Ignored when `NODE_ENV=production`. |
 | `SERVE_CLIENT`        | `false`                                   | If `true`, Express serves `client/dist` (single-container deployment) |
 | `LOG_LEVEL`           | `info`                                    |                                         |
@@ -548,6 +554,9 @@ Question bank: `server/data/questions.json` —
 
 ## 6. Change log
 
+- v1.4 — server-side logout (`POST /api/auth/logout`, token claim `tv`), welcome-flow flag
+  (`onboardingPending`, `POST /api/profile/onboarding`), 72-byte password limit, CSP allows
+  the Fontshare hosts.
 - v1.3 — JWT issuer/alg pin + `1d` default, rate-limit values, `TRUST_PROXY`,
   strict numeric socket/admin validation, matchmaking serialisation + failure recovery,
   crash-safe finalisation, graceful-shutdown semantics, `ALLOW_SEED_RESET`.

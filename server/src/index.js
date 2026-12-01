@@ -37,8 +37,7 @@ main().catch((err) => {
   console.error('Fatal: server failed to start');
   console.error(err && err.message ? err.message : err);
   if (/ECONNREFUSED|MongooseServerSelectionError|getaddrinfo/i.test(String(err))) {
-    console.error('\nMongoDB is not reachable. Start it with:  docker compose up -d mongo\n' +
-      'or point MONGO_URI at a running instance (see .env.example).');
+    console.error('\nMongoDB is not reachable. Start it, or point MONGO_URI at a running instance (see .env.example).');
   }
   process.exit(1);
 });

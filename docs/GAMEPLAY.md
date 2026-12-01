@@ -445,7 +445,7 @@ Each rule above was checked against the code; where behaviour was reproduced in 
 | Rule / check | Where | Status |
 | --- | --- | --- |
 | T-1 server-owned phase clock, single timer per match | `engine.js:179-229` (`schedule`, `startCountdown`, `startQuestion`, `closeQuestion`) | OK |
-| T-2 client display-only countdown, no "time's up" emit | `client/src/hooks/useCountdown.ts`, `useMatch.ts` (no emit on expire) | OK |
+| T-2 client display-only countdown, no "time's up" emit | `client/src/hooks/useCountdown.js`, `useMatch.js` (no emit on expire) | OK |
 | T-3/T-4 in-time check & single `receivedAt` | `engine.js:288-297` | OK (+150 ms defensive bound) |
 | T-5 early close when both answered, timer cleared + guarded | `engine.js:324-338`, `closeQuestion` guard `:218` | OK |
 | T-6 per-question `timeLimitMs` snapshot, defaults | `engine.js:117-125` | OK |

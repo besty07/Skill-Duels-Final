@@ -10,20 +10,20 @@ The specification (§7 "Expected Deliverables") lists five items.
 
 | # | Spec §7 deliverable | Artefact(s) in this package | Status |
 |---|---|---|---|
-| 1 | Working prototype with quiz battles and leaderboards | `server/` (Express + Socket.IO + Mongoose: `src/app.js`, `src/server.js`, `src/index.js`, `src/game/*`, `src/routes/*`, `src/models/*`, `src/services/*`), `client/` (React 18 + Vite + TypeScript: `src/pages/*`, `src/components/*`, `src/context/*`, `src/hooks/*`), root `package.json` (npm workspaces), `docker-compose.yml`, `server/Dockerfile`, `.dockerignore`, `scripts/smoke.mjs` | Source delivered. Verification of behaviour: `docs/ACCEPTANCE.md`. No hosted instance is part of this package. |
+| 1 | Working prototype with quiz battles and leaderboards | `server/` (Express + Socket.IO + Mongoose: `src/app.js`, `src/server.js`, `src/index.js`, `src/game/*`, `src/routes/*`, `src/models/*`, `src/services/*`), `client/` (React 18 + Vite + JavaScript: `src/pages/*`, `src/components/*`, `src/context/*`, `src/hooks/*`), root `package.json` (npm workspaces), `docker-compose.yml`, `server/Dockerfile`, `.dockerignore`, `scripts/smoke.mjs` | Source delivered. Verification of behaviour: `docs/ACCEPTANCE.md`. No hosted instance is part of this package. |
 | 2 | Backend APIs for player statistics, quiz management, score tracking | `server/src/routes/{auth,profile,categories,matches,leaderboard,badges,admin,health}.js`; interface contract `docs/CONTRACT.md`; reference `docs/API.md` | Source + docs delivered. Contract-vs-code divergences are itemised in `docs/API.md` §14. |
-| 3 | Real-time updates via Socket.IO | `server/src/game/{socket,engine,matchmaking,presence,scoring,resultService}.js`, `client/src/lib/socket.ts`, `client/src/context/SocketContext.tsx`, `client/src/hooks/useMatch.ts`; `docs/REALTIME.md` | Source + docs delivered. |
-| 4 | Frontend dashboard showing ranks and achievements | `client/src/pages/**` (incl. `admin/`, `auth/`), `client/src/components/{battle,layout,ui}/**`, `client/src/lib/rank.ts` | Source delivered. |
+| 3 | Real-time updates via Socket.IO | `server/src/game/{socket,engine,matchmaking,presence,scoring,resultService}.js`, `client/src/lib/socket.js`, `client/src/context/SocketContext.jsx`, `client/src/hooks/useMatch.js`; `docs/REALTIME.md` | Source + docs delivered. |
+| 4 | Frontend dashboard showing ranks and achievements | `client/src/pages/**` (incl. `admin/`, `auth/`), `client/src/components/{battle,layout,ui}/**`, `client/src/lib/rank.js` | Source delivered. |
 | 5 | Documentation **and a short demo video** | Docs: `README.md`, `server/README.md`, `client/README.md`, `docs/{ACCEPTANCE,ACCESSIBILITY,ADMIN,API,ARCHITECTURE,CONTENT,CONTRACT,DATABASE,DELIVERY,DEMO,GAMEPLAY,OPERATIONS,REALTIME,SECURITY,TEST_PLAN}.md`. Video: `docs/demo-assets/skillduels-demo.mp4` and `.webm` plus stills — see §4.1 | Docs delivered. **Video delivered** (≈ 2 minutes, 1080p) — `docs/DEMO.md` §4 is the authoritative description of the recording. |
 
-**Tests delivered.** Server: `server/tests/{core.flow,scoring.unit}.test.js` (Jest, with `tests/setup/`) and `server/test/{api,realtime}.test.js` (Node's built-in `node --test`); `npm test` in `server/` runs both runners. Client: `client/src/__tests__/*.test.ts(x)` (Vitest + Testing Library). End-to-end smoke: `scripts/smoke.mjs`. Test strategy: `docs/TEST_PLAN.md`.
+**Tests delivered.** Server: `server/tests/{core.flow,scoring.unit}.test.js` (Jest, with `tests/setup/`) and `server/test/{api,realtime}.test.js` (Node's built-in `node --test`); `npm test` in `server/` runs both runners. Client: `client/src/__tests__/*.test.js(x)` (Vitest + Testing Library). End-to-end smoke: `scripts/smoke.mjs`. Test strategy: `docs/TEST_PLAN.md`.
 
 ## 2. Package contents (source-only ZIP)
 
 The deliverable is a **source-only ZIP**: everything needed to rebuild and run, nothing that `npm install`/`npm run build` regenerates, and nothing secret.
 
 **Included**
-- All source: `server/src`, `server/seed` (`seed.js`; `seed/data/` is an empty optional-overrides directory), `server/data` (`questions.json`, `validate_questions.py`), `server/tests`, `server/test`, `client/src`, `client/public`, `client/index.html`, configuration (`vite.config.ts`, `tsconfig*.json`, `client/eslint.config.js`, `server/.eslintrc.json`), `docker-compose.yml`, `server/Dockerfile`, `.dockerignore`, `scripts/smoke.mjs`.
+- All source: `server/src`, `server/seed` (`seed.js`; `seed/data/` is an empty optional-overrides directory), `server/data` (`questions.json`, `validate_questions.py`), `server/tests`, `server/test`, `client/src`, `client/public`, `client/index.html`, configuration (`vite.config.js`, `client/jsconfig.json`, `client/eslint.config.js`, `server/.eslintrc.json`), `docker-compose.yml`, `server/Dockerfile`, `.dockerignore`, `scripts/smoke.mjs`.
 - Manifests and lockfiles: root `package.json` + `package-lock.json`, `server/package.json`, `client/package.json` + `client/package-lock.json`. Lockfiles are kept on purpose — they make `npm ci` reproducible and `npm audit` meaningful, and contain no secrets.
 - Placeholder environment files only: `.env.example` (root, primary), `server/.env.example` (optional overrides), `client/.env.example`. Values are defaults or `<placeholders>`.
 - Documentation: the three READMEs and everything under `docs/`.
@@ -160,12 +160,10 @@ Before packaging, steps 1–3 were run against the source tree: no secrets, no r
 | socket.io-client | ^4.8.0 | MIT | realtime |
 | lucide-react | ^0.447.0 | ISC | icons |
 | vite / @vitejs/plugin-react | ^5.4.8 / ^4.3.2 | MIT | dev — build |
-| typescript | ^5.6.2 | Apache-2.0 | dev |
 | vitest / jsdom | ^2.1.2 / ^25.0.1 | MIT | dev — tests |
 | @testing-library/react, /jest-dom, /user-event | ^16.0.1 / ^6.5.0 / ^14.5.2 | MIT | dev — tests |
-| @types/node, @types/react, @types/react-dom | ^20 / ^18 / ^18 | MIT | dev — types |
-| eslint / @eslint/js / typescript-eslint / globals | ^9.12.0 / ^9.12.0 / ^8.8.0 / ^15.9.0 | MIT | dev — lint |
-| eslint-plugin-react-hooks / -react-refresh / -jsx-a11y | ^5.1.0-rc.0 / ^0.4.12 / ^6.10.0 | MIT | dev — lint (a11y plugin supports NFR-07) |
+| eslint / @eslint/js / globals | ^9.12.0 / ^9.12.0 / ^15.9.0 | MIT | dev — lint |
+| eslint-plugin-react / -react-hooks / -react-refresh / -jsx-a11y | ^7.37.2 / ^5.1.0-rc.0 / ^0.4.12 / ^6.10.0 | MIT | dev — lint (a11y plugin supports NFR-07) |
 
 **Transitive tree summary** (`license-checker-rseidelsohn --summary` on the installed trees):
 

@@ -2,7 +2,7 @@
 
 Real-time, head-to-head quiz battles for competitive learning. Two players are matched in a skill category, answer the same timed questions at the same time, see each other's score change live, and earn XP, ranks and badges that feed a global and a weekly leaderboard. Admins manage categories and questions from a built-in panel.
 
-Stack: **React 18 + Vite + TypeScript** (client) · **Node.js + Express + Socket.IO** (server) · **MongoDB + Mongoose** (persistence) · **JWT** (auth).
+Stack: **React 18 + Vite + JavaScript** (client) · **Node.js + Express + Socket.IO** (server) · **MongoDB + Mongoose** (persistence) · **JWT** (auth).
 
 This README covers local setup, the two-browser demo, admin bootstrap, commands, architecture and known limitations. Deeper references live in [`docs/`](docs/) — see [Documentation index](#documentation-index).
 
@@ -36,15 +36,13 @@ Requirement IDs refer to the project specification. "In code" means the implemen
 | FR-01 | Register and log in | Must | `POST /api/auth/register`, `POST /api/auth/login`, bcrypt + JWT (`server/src/services/authService.js`) |
 | FR-02 | XP and rank on profile | Must | `User.xp`, tier + position computed server-side (`services/rankService.js`, `services/leaderboardService.js`), `GET /api/profile` |
 | FR-03 | Two-player quiz matches | Must | Queue and private-room matchmaking (`server/src/game/matchmaking.js`), `Match` with exactly two players |
-| FR-04 | Countdown timer per question | Must | Server-owned deadline per phase (`server/src/game/engine.js`); client timer is display-only (`client/src/hooks/useCountdown.ts`) |
+| FR-04 | Countdown timer per question | Must | Server-owned deadline per phase (`server/src/game/engine.js`); client timer is display-only (`client/src/hooks/useCountdown.js`) |
 | FR-05 | Live score updates for both players | Must | `match:score` broadcast to the match room on every accepted answer |
 | FR-06 | Global leaderboard by XP | Must | `GET /api/leaderboard/global`, indexed `xp desc, wins desc, createdAt asc` |
 | FR-07 | Weekly rankings | Should | `GET /api/leaderboard/weekly`, `WeeklyScore` collection keyed by ISO week |
 | FR-08 | Skill categories | Must | `Category` model; questions reference `categoryId`; seed ships Technical, Aptitude, Logical Reasoning |
 | FR-09 | Admin panel for categories and questions | Must | `/api/admin/**` behind `requireRole('admin')`; React pages under `/admin` |
 | FR-10 | Badges and bonus XP for participation | Should | 9-badge catalog and XP breakdown applied at match finalisation (`server/src/game/scoring.js`, `services/badgeService.js`) |
-
-**Demo video:** [`docs/demo-assets/skillduels-demo.mp4`](docs/demo-assets/skillduels-demo.mp4) (H.264, 1920×1080, 30 fps, 120.5 s, 4.3 MB; same cut as [`skillduels-demo.webm`](docs/demo-assets/skillduels-demo.webm)). It is a real screen recording of the running prototype — two independent player sessions plus the admin, driven through headless Chromium by [`docs/demo-assets/record-demo.mjs`](docs/demo-assets/record-demo.mjs). [`docs/DEMO.md`](docs/DEMO.md) has the timecoded shot list mapped to AC-01..AC-06, the presenter script, exactly what post-production did, the verification performed on the files, known caveats visible in the footage, and how to re-record. `poster.png`, `contact-sheet.png` and `stills/` next to it are unedited frames. The `.gitignore` excludes stray `*.mp4`/`*.webm` but re-includes `docs/demo-assets/**`, so the video ships with the repository.
 
 ---
 
@@ -54,10 +52,9 @@ Requirement IDs refer to the project specification. "In code" means the implemen
 |---|---|---|
 | Node.js | **18.17 or newer** (`engines` in `package.json`); developed against 20.x | npm workspaces require npm 7+; npm 9/10 ships with Node 18/20. |
 | npm | 9+ | Comes with Node. |
-| MongoDB | 6.x or 7.x | Any of: Docker (recommended, see below), a local `mongod`, or a hosted instance. The compose file uses `mongo:7`. |
-| Docker + Docker Compose v2 | optional | Only needed if you want the one-command database. |
+| MongoDB | 6.x or 7.x | A local `mongod` or a hosted instance such as Atlas. |
 
-Check: `node -v`, `npm -v`, and either `docker compose version` or `mongod --version`.
+Check: `node -v` and `npm -v`.
 
 Supported browsers: current Chrome, Edge, Firefox and Safari on desktop; the layout is intended to remain usable at tablet widths (NFR-06). Two separate browser profiles or one normal plus one private window are needed to run two players on one machine (see [Two-browser local demo](#two-browser-local-demo)).
 
@@ -74,8 +71,7 @@ npm install
 # 2. Create your local env file (defaults work for local development)
 cp .env.example .env
 
-# 3. Start MongoDB (Docker). Skip if you already run mongod on 27017.
-npm run db:up            # = docker compose up -d mongo
+# 3. Make sure MongoDB is running (local mongod), or set MONGO_URI in .env to a hosted one
 
 # 4. Load demo categories, 45 questions, one admin and three demo players
 npm run seed
@@ -103,7 +99,7 @@ Health check: `curl http://localhost:4000/api/health` → `{"status":"ok","db":"
 
 All configuration is through environment variables. Copy [`.env.example`](.env.example) to `.env` at the repository root; every variable is optional and the defaults below are what the code uses when a variable is unset (`server/src/config/env.js`).
 
-**Load order.** The server reads `<repo root>/.env` first (without overriding variables already set in the shell), then `server/.env`, which **overrides** both ([`server/.env.example`](server/.env.example) explains when that is useful). The client reads `client/.env` through Vite ([`client/.env.example`](client/.env.example)); only `VITE_*` variables reach the browser.
+**Load order.** The server reads `<repo root>/.env` first (without overriding variables already set in the shell), then `server/.env`, which **overrides** both (optional; use it for server-only overrides). The client reads `client/.env` through Vite ([`client/.env.example`](client/.env.example)); only `VITE_*` variables reach the browser.
 
 ### Server
 
@@ -137,7 +133,7 @@ All configuration is through environment variables. Copy [`.env.example`](.env.e
 
 ### Rules
 
-- `.env` and `.env.*` are git-ignored; only the three `.env.example` files are committed. Do not commit credentials, tokens or connection strings (NFR-03).
+- `.env` and `.env.*` are git-ignored; only the two `.env.example` files are committed. Do not commit credentials, tokens or connection strings (NFR-03).
 - Generate a real secret: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 - Match pacing variables are read when the server starts; restart after changing them. Shortening them (for example `MATCH_QUESTION_COUNT=3 MATCH_QUESTION_MS_CAP=8000`) makes manual testing much faster.
 
@@ -147,26 +143,11 @@ All configuration is through environment variables. Copy [`.env.example`](.env.e
 
 Pick one. The server only needs a reachable `MONGO_URI`; it creates collections and indexes itself on first use (Mongoose `autoIndex`).
 
-**Docker Compose (recommended for development)**
-
-```bash
-npm run db:up                        # docker compose up -d mongo  → localhost:27017, volume "mongo-data"
-docker compose logs -f mongo         # watch it come up
-npm run db:down                      # docker compose down (data volume is kept)
-docker compose down -v               # ...and delete the data
-```
-
-**Plain Docker (no compose)**
-
-```bash
-docker run -d --name skillduels-mongo -p 27017:27017 -v skillduels-mongo-data:/data/db mongo:7
-```
-
 **Local install.** Install MongoDB Community 6/7 for your OS and make sure `mongod` listens on 27017, or set `MONGO_URI` accordingly.
 
 **Hosted (Atlas or similar).** Set `MONGO_URI=mongodb+srv://<user>:<password>@<cluster>/skillduels` in `.env` — never in source or `.env.example`.
 
-Inspect data: `docker exec -it skillduels-mongo mongosh skillduels` then e.g. `db.users.find({}, {username:1, xp:1, role:1})`.
+Inspect data with `mongosh "<your MONGO_URI>"`, then for example `db.users.find({}, {username:1, xp:1, role:1})`.
 
 ---
 
@@ -260,16 +241,15 @@ Root scripts (`package.json`, npm workspaces `server` + `client`):
 | `npm run dev` | Server (nodemon, :4000) + client (Vite, :5173) in one terminal. |
 | `npm run dev:server` / `npm run dev:client` | Each half alone. |
 | `npm start` | Production-style server: `node server/src/index.js` (no watch). |
-| `npm run build` | Type-checks and builds the client into `client/dist`. |
+| `npm run build` | Builds the client into `client/dist`. |
 | `npm run seed` | Seeds demo content and accounts (see above). |
 | `npm test` | Server test suite (Jest). |
 | `npm run test:client` | Client test suite (Vitest). |
 | `npm run lint` | ESLint in server and client. |
-| `npm run db:up` / `npm run db:down` | Start/stop the compose MongoDB container. |
 
 Server (`cd server`): `npm run dev`, `npm start`, `npm run seed`, `npm run seed:reset`, `npm test`, `npm run test:watch`, `npm run lint`.
 
-Client (`cd client`): `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:watch`.
+Client (`cd client`): `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `npm test`, `npm run test:watch`.
 
 ### Server tests
 
@@ -289,16 +269,7 @@ npm test                 # from root, or: cd server && npm test
 npm run test:client      # from root, or: cd client && npm test
 ```
 
-Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/` and are type-checked separately (`tsconfig.test.json`) so they never block the production build. Lint includes `eslint-plugin-jsx-a11y`.
-
-### End-to-end smoke test against a running server
-
-```bash
-npm run dev:server        # or any running instance with a seeded database
-SMOKE_API_URL=http://localhost:4000 node scripts/smoke.mjs
-```
-
-`scripts/smoke.mjs` registers two fresh players, logs in, connects two sockets, plays a full match through the public contract (identical questions for both, live `match:score`, no answer leakage, timeout advance, result/XP) and checks the leaderboard — nothing is mocked. The admin phase (AC-06: add a question, see it served) runs only when `SMOKE_ADMIN_EMAIL` and `SMOKE_ADMIN_PASSWORD` are set; other knobs are `SMOKE_CATEGORY_ID` / `SMOKE_CATEGORY` and `SMOKE_TIMEOUT_MS`. Step ids in its output map to [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) §5. Set `MATCH_QUESTION_MS_CAP` low on the server to make it fast. Load/robustness commands are in [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §8.
+Vitest + jsdom + Testing Library. Tests live in `client/src/__tests__/`. Lint includes `eslint-plugin-jsx-a11y`.
 
 Executed results (which suites were run, pass counts, triaged failures) are recorded in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md), which is the record of what was actually run; this README describes the commands and what they cover.
 
@@ -311,10 +282,8 @@ Executed results (which suites were run, pass counts, triaged failures) are reco
 ```
 skillduels/
 ├─ package.json            npm workspaces (server, client) + convenience scripts
-├─ docker-compose.yml      mongo service (default) + optional "full" profile
 ├─ .env.example            all environment variables with defaults
 ├─ docs/                   contract, API reference, security, gameplay, acceptance, ...
-├─ scripts/smoke.mjs       end-to-end smoke test against a running server
 ├─ server/
 │  ├─ src/
 │  │  ├─ index.js          process entry: createServer → optional seed → listen → SIGINT/SIGTERM shutdown
@@ -334,15 +303,14 @@ skillduels/
 │  ├─ seed/seed.js         idempotent seed runner (+ seed/data/*.json extras)
 │  ├─ data/questions.json  question bank (3 categories × 15)
 │  ├─ tests/               Jest suites + setup/testServer.js harness
-│  ├─ test/                node --test suites (HTTP API, realtime)
-│  └─ Dockerfile           multi-stage production image (build from repo root)
+│  └─ test/                node --test suites (HTTP API, realtime)
 └─ client/
-   ├─ vite.config.ts       dev proxy → :4000, Vitest config
+   ├─ vite.config.js       dev proxy → :4000, Vitest config
    └─ src/
-      ├─ main.tsx          providers: React Query, Theme, Auth, Socket, Toast, Router
-      ├─ App.tsx           routes + guards (RedirectIfAuthed, RequireAuth, RequireAdmin)
-      ├─ api/              fetch wrapper (Bearer token, error envelope) + typed endpoint functions
-      ├─ lib/socket.ts     Socket.IO singleton (auth: { token }), typed events, clock offset
+      ├─ main.jsx          providers: React Query, Theme, Auth, Socket, Toast, Router
+      ├─ App.jsx           routes + guards (RedirectIfAuthed, RequireAuth, RequireAdmin)
+      ├─ api/              fetch wrapper (Bearer token, error envelope) + endpoint functions
+      ├─ lib/socket.js     Socket.IO singleton (auth: { token }), clock offset
       ├─ lib/              time, validation, rank, results, storage helpers (pure, unit-tested)
       ├─ context/          Auth, Socket, Theme, Toast
       ├─ hooks/            useCountdown (server-deadline driven), useMatch (battle state), useDocumentTitle
@@ -468,9 +436,8 @@ What you should know before using this beyond local development (the independent
 | 4 | **In-memory game state.** Queue, rooms and live matches live in one Node process; a restart abandons active matches without awarding XP and a second instance would not share state. | Single instance only; drain before restarting. Production path is described in [`docs/OPERATIONS.md`](docs/OPERATIONS.md) §6–7 and [`docs/REALTIME.md`](docs/REALTIME.md). |
 | 5 | **Rate limiting is per process and IP-based.** With `TRUST_PROXY` unset, every request behind a reverse proxy appears to come from the proxy's IP and shares one limit; with it set wrongly (no proxy, or too many hops) clients can spoof `X-Forwarded-For` and dodge the limit. | Set `TRUST_PROXY` to exactly your proxy hop count; put a gateway rate limiter in front for production. |
 | 6 | **No email verification, password reset or account lockout.** Registration is open to anyone who can reach the API. | Acceptable for a classroom prototype; add before public exposure. |
-| 7 | **The compose `full` profile ships local-demo defaults in `docker-compose.yml`**: a public 47-character `JWT_SECRET` and the admin `admin@skillduels.local` / `Admin123!`. They pass the production guards, so a container started without overrides runs in production mode with publicly known credentials. | Set `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` in the root `.env` or on the command line before `docker compose --profile full up` — see [Compose `full` profile](#compose-full-profile-database--app-in-containers). Never expose the unmodified profile. |
-| 8 | **Admin bootstrap syncs the password** of an existing *admin* whose email matches `ADMIN_EMAIL` to `ADMIN_PASSWORD` on every start. | Intentional for recovery; change that admin's password by changing the env value — any other change is reverted on the next restart. |
-| 9 | **Socket.IO also accepts the token as a `?token=` query parameter** (fallback to `auth.token` and the `Authorization` header). Query strings can end up in proxy or access logs. | The bundled client uses `auth.token` only. Avoid the query form, or strip it at the proxy. |
+| 7 | **Admin bootstrap syncs the password** of an existing *admin* whose email matches `ADMIN_EMAIL` to `ADMIN_PASSWORD` on every start. | Intentional for recovery; change that admin's password by changing the env value — any other change is reverted on the next restart. |
+| 8 | **Socket.IO also accepts the token as a `?token=` query parameter** (fallback to `auth.token` and the `Authorization` header). Query strings can end up in proxy or access logs. | The bundled client uses `auth.token` only. Avoid the query form, or strip it at the proxy. |
 
 ---
 
@@ -486,55 +453,14 @@ SERVE_CLIENT=true CLIENT_ORIGIN=http://localhost:4000 npm start
 
 With `SERVE_CLIENT=true` Express serves `client/dist` with a history-API fallback (any non-`/api`, non-`/socket.io` GET returns `index.html`) and enables a Content-Security-Policy. If `client/dist` is missing the server logs a warning and keeps running API-only. With `NODE_ENV=production` you must also provide a `JWT_SECRET` of at least 32 characters.
 
-### Docker image
-
-`server/Dockerfile` is a multi-stage build (install workspaces → build the client → production-only server image, `node:20-alpine`, runs as `node`, `NODE_ENV=production`, `SERVE_CLIENT=true`, port 4000). Build it from the **repository root**:
-
-```bash
-docker build -f server/Dockerfile -t skillduels .
-docker run --rm -p 4000:4000 \
-  -e MONGO_URI=mongodb://host.docker.internal:27017/skillduels \
-  -e JWT_SECRET="$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")" \
-  -e CLIENT_ORIGIN=http://localhost:4000 \
-  skillduels
-```
-
-### Compose `full` profile (database + app in containers)
-
-```bash
-docker compose --profile full up --build -d
-# open http://localhost:4000 and log in with the admin credentials (defaults below)
-```
-
-The `app` service runs the image above with `NODE_ENV=production` and ships local-demo defaults that satisfy the production guards: a 47-character throwaway `JWT_SECRET`, `JWT_EXPIRES_IN=1d`, `ADMIN_EMAIL=admin@skillduels.local` / `ADMIN_PASSWORD=Admin123!` / `ADMIN_USERNAME=admin`, `SEED_ON_START=true` (question bank only — demo players are never created in production), `CLIENT_ORIGIN=http://localhost:4000`, `TRUST_PROXY=0`. Every one of them is a `${VAR:-default}` and can be overridden.
-
-**How overrides reach the container.** Compose substitutes `${VAR:-default}` from your shell first, then from a `.env` file in the repository root. That is the same `.env` the quick start creates from `.env.example`, so once it exists its values win over the compose defaults:
-
-- `JWT_SECRET=dev-secret-change-me` from the template is rejected by the production guard → the `app` container exits (`docker compose logs app`).
-- `SEED_ON_START=false` from the template → the database stays empty.
-
-So when a root `.env` exists, either set a 32+ character `JWT_SECRET` and `SEED_ON_START=true` in it, or pass them on the command line for this run:
-
-```bash
-JWT_SECRET="$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")" \
-SEED_ON_START=true ADMIN_PASSWORD='<strong password>' docker compose --profile full up --build -d
-```
-
-Variables not mentioned in `docker-compose.yml` (for example `NODE_ENV` or `PORT` from `.env`) are **not** forwarded to the container; the host `.env` only matters through the `${...}` substitutions listed above.
-
-To add the demo players as well, seed from the host against the published database — `MONGO_URI=mongodb://localhost:27017/skillduels npm run seed` (without `NODE_ENV=production`, so the demo accounts are created; see [Seeding](#seeding-and-admin-bootstrap) for the credentials and the warning that goes with them).
-
-The `full` profile is a convenience for local end-to-end checks, not a hardened deployment.
-
 ---
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
-| `Fatal: server failed to start` … `MongoDB is not reachable` | Nothing listening on `MONGO_URI`. `npm run db:up`, or start `mongod`, or fix the URI. `docker compose ps` shows the container state; the healthcheck can take ~10 s. |
-| `JWT_SECRET must be set to a strong value (>= 32 characters) when NODE_ENV=production` | You started with `NODE_ENV=production` and the default or a short secret. Set a real `JWT_SECRET` of 32+ characters. With the compose `full` profile this usually means the root `.env` still has the template value `dev-secret-change-me`, which compose substitutes into the container — change it there or pass `JWT_SECRET=...` on the command line. |
-| Compose `app` container is up but the database is empty | A root `.env` with `SEED_ON_START=false` overrides the compose default of `true`; set it to `true` (or pass `SEED_ON_START=true`) and recreate the container, or seed from the host (see [Compose `full` profile](#compose-full-profile-database--app-in-containers)). In production the seed also requires `ADMIN_EMAIL`/`ADMIN_PASSWORD` — compose supplies defaults. |
+| `Fatal: server failed to start` … `MongoDB is not reachable` | Nothing listening on `MONGO_URI`. Start `mongod`, or fix the URI. |
+| `JWT_SECRET must be set to a strong value (>= 32 characters) when NODE_ENV=production` | You started with `NODE_ENV=production` and the default or a short secret. Set a real `JWT_SECRET` of 32+ characters. |
 | Browser shows the app but every request fails with `Cannot reach the server` | Server not running on 4000, or `VITE_DEV_PROXY_TARGET` points elsewhere. Check `curl localhost:4000/api/health` and `client/.env`. |
 | `connect_error: UNAUTHORIZED` in the console / stuck "connecting" | Token missing or expired. Log out and in again. If you changed `JWT_SECRET`, all existing tokens are invalid. |
 | CORS error in the browser | Only happens when the client is served from an origin other than the proxy or Express. Add that origin to `CLIENT_ORIGIN` (comma-separated). |
@@ -557,13 +483,13 @@ The `full` profile is a convenience for local end-to-end checks, not a hardened 
 | [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md) | Scoring, outcome, XP/tier, weekly, streak and badge rules with worked examples |
 | [`docs/CONTENT.md`](docs/CONTENT.md) | Question-bank format, categories, authoring rules, how to add content |
 | [`docs/DATABASE.md`](docs/DATABASE.md) | Collections, indexes and data-model notes |
-| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runtime topology, game loop, durability, shutdown/restart, scaling limits, smoke/load commands |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Runtime topology, game loop, durability, shutdown/restart, scaling limits, load commands |
 | [`docs/ADMIN.md`](docs/ADMIN.md) | Admin workflow audit: category/question CRUD, moderation scope, seed and bootstrap checks |
-| [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Test strategy and the end-to-end smoke test (`scripts/smoke.mjs`) |
+| [`docs/TEST_PLAN.md`](docs/TEST_PLAN.md) | Test strategy |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Security design checklist and audit findings with file references |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Accessibility/UX audit and required patterns |
 | [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) | Requirement-by-requirement verification matrix (the source of truth for "done") |
-| [`docs/DEMO.md`](docs/DEMO.md) | Demo video (`docs/demo-assets/skillduels-demo.mp4`, 120.5 s): timecoded shot list, presenter script, recording method, verification, re-recording steps |
+| [`docs/DEMO.md`](docs/DEMO.md) | Demo walkthrough: shot list, presenter script and recording method |
 | [`docs/DELIVERY.md`](docs/DELIVERY.md) | Package inventory, caveats, licensing |
 | [`server/README.md`](server/README.md), [`client/README.md`](client/README.md) | Package-level notes |
 

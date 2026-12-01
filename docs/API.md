@@ -19,7 +19,7 @@ interface is `docs/CONTRACT.md`; requirement IDs (FR/NFR/AC) come from
 | Base URL (dev) | `http://localhost:4000` (`PORT`, default 4000) | `config/env.js` |
 | HTTP prefix | `/api` — unknown `/api/*` paths return `404 NOT_FOUND` (`"No route for GET /api/x"`) | `app.js` |
 | Socket.IO | same HTTP server, default namespace `/`, path `/socket.io`, `pingInterval` 10 s, `pingTimeout` 20 s | `game/socket.js` |
-| Vite dev proxy | `http://localhost:5173` proxies `/api` and `/socket.io` to the server; client may set `VITE_API_URL` | `client/vite.config.ts`, `client/src/api/http.ts` |
+| Vite dev proxy | `http://localhost:5173` proxies `/api` and `/socket.io` to the server; client may set `VITE_API_URL` | `client/vite.config.js`, `client/src/api/http.js` |
 | Content type | `application/json`; body limit **200 kB** → `413` on overflow | `app.js` |
 | Auth | `Authorization: Bearer <JWT>`; HS256, `JWT_SECRET`, lifetime `JWT_EXPIRES_IN` (default `7d`) | `services/authService.js` |
 | Role check | `requireAuth` loads the user from MongoDB on **every** request — role changes take effect immediately, not at token expiry | `middleware/auth.js` |
@@ -60,8 +60,9 @@ Send the JWT returned by register/login on every protected call:
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
-- JWT payload: `{ "sub": "<userId>", "role": "player" | "admin", "iat": <sec>, "exp": <sec> }`.
-- No refresh token, no server-side logout: the client simply discards the token.
+- JWT payload: `{ "sub": "<userId>", "role": "player" | "admin", "tv": <tokenVersion>, "iat": <sec>, "exp": <sec> }`.
+- No refresh token. `POST /api/auth/logout` raises the user's token version, so every token issued
+  before it fails with `401` (a token without `tv` counts as version `0`).
 - The token's `role` claim is **not** trusted for authorisation; `requireAuth` re-reads the user and
   `requireRole` checks the stored role. A deleted user's token fails with `401`.
 - Socket.IO uses the same token (§11.1).
@@ -294,10 +295,12 @@ curl -s http://localhost:4000/api/health
 | POST | `/api/auth/register` | public, rate-limited | `{ username, email, password }` | `201 { token, user }` |
 | POST | `/api/auth/login` | public, rate-limited | `{ email, password }` | `200 { token, user }` |
 | GET | `/api/auth/me` | bearer | — | `200 { user }` |
+| POST | `/api/auth/logout` | bearer | — | `204`; signs out every device and disconnects the user's sockets |
 
 Validation (`services/authService.js`): `username` 3–20 chars `[A-Za-z0-9_]`, unique
 case-insensitively; `email` matches `^[^\s@]+@[^\s@]+\.[^\s@]+$`, ≤ 120 chars, unique
-case-insensitively; `password` 8–128 chars. `login.email` also accepts a **username**
+case-insensitively; `password` at least 8 characters and at most 72 bytes in UTF-8 (sign-in has no
+upper limit). `login.email` also accepts a **username**
 (matched case-insensitively). Passwords are bcrypt-hashed (cost 10).
 
 The register body is destructured to exactly `{ username, email, password }` — `role`, `xp`,
@@ -420,8 +423,12 @@ is absolute (`skip + i + 1`). `me` is always present for the caller and independ
 | GET | `/api/profile` | bearer | `200 { user, weekly, recentMatches }` (with `email`) |
 | GET | `/api/profile/history?page&limit` | bearer | `200 { matches: [MatchSummary], page, limit, total }` |
 | GET | `/api/profile/:userId` | bearer | `200 { user, weekly, recentMatches }` |
+| POST | `/api/profile/onboarding` | bearer | `204` — marks the welcome flow as done |
 | GET | `/api/matches/:matchId` | bearer | `200 { match }` — participants or admin only |
 
+- `user.onboardingPending` (boolean) is returned only to the user themself: by register, login, `/me`,
+  `/api/profile` and `/api/profile/:ownId`. It is `true` from public registration until the welcome
+  flow is finished or skipped.
 - `weekly` = `{ weekKey, xpEarned, matchesPlayed, wins }` for the current ISO week (zeros if none).
 - `recentMatches` = up to **5** `MatchSummary` items, newest first (`finishedAt` desc, `createdAt` desc).
 - History and `recentMatches` include matches with `status ∈ {finished, abandoned}` ⚠️ *(CONTRACT does not say whether abandoned matches appear; they do)*.
@@ -930,8 +937,8 @@ Repo-level `.env` is loaded first, then `server/.env` overrides it.
 
 - Route mounting verified in `server/src/app.js` (lines mounting `/api/health`, `/api/auth`, `/api/categories`,
   `/api/leaderboard`, `/api/profile`, `/api/matches`, `/api/badges`, `/api/admin`).
-- The React client's API module (`client/src/api/index.ts`) uses **exactly** these paths and response
-  keys; the socket layer (`client/src/lib/socket.ts`, `client/src/context/SocketContext.tsx`) subscribes to
+- The React client's API module (`client/src/api/index.js`) uses **exactly** these paths and response
+  keys; the socket layer (`client/src/lib/socket.js`, `client/src/context/SocketContext.jsx`) subscribes to
   `session:ready`, `queue:status`, `room:status`, `match:state`, `match:score`, `match:presence` — all emitted by the server.
 - Automated coverage exists in `server/tests/core.flow.test.js` (health public / everything else 401;
   register-login-me validation & conflicts; admin CRUD role protection and no `correctIndex` leak to

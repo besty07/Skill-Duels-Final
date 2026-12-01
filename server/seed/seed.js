@@ -197,7 +197,7 @@ if (require.main === module) {
     .catch((err) => {
       console.error('Seed failed:', err.message);
       if (/ECONNREFUSED|ServerSelection/i.test(String(err))) {
-        console.error('MongoDB is not reachable. Start it with: docker compose up -d mongo');
+        console.error('MongoDB is not reachable. Start it, or point MONGO_URI at a running instance (see .env.example).');
       }
       process.exit(1);
     });

@@ -15,14 +15,14 @@ function profileRouter({ leaderboardService }) {
       .sort({ finishedAt: -1 })
       .limit(limit);
 
-  const buildProfile = async (user, { includeEmail }) => {
+  const buildProfile = async (user, { includeEmail, includePrivate = false }) => {
     const [position, weekly, matches] = await Promise.all([
       leaderboardService.positionOf(user),
       leaderboardService.weeklyFor(user._id),
       recentMatches(user._id),
     ]);
     return {
-      user: user.toPublic({ includeEmail, position }),
+      user: user.toPublic({ includeEmail, includePrivate, position }),
       weekly,
       recentMatches: matches.map((m) => m.toSummary()),
     };
@@ -31,7 +31,15 @@ function profileRouter({ leaderboardService }) {
   router.get(
     '/',
     asyncHandler(async (req, res) => {
-      res.json(await buildProfile(req.user, { includeEmail: true }));
+      res.json(await buildProfile(req.user, { includeEmail: true, includePrivate: true }));
+    }),
+  );
+
+  router.post(
+    '/onboarding',
+    asyncHandler(async (req, res) => {
+      await User.updateOne({ _id: req.user._id }, { $set: { onboardingPending: false } });
+      res.status(204).end();
     }),
   );
 
@@ -55,7 +63,7 @@ function profileRouter({ leaderboardService }) {
       const user = await User.findById(req.params.userId);
       if (!user) throw notFound('User not found');
       const isSelf = user._id.equals(req.user._id);
-      res.json(await buildProfile(user, { includeEmail: isSelf || req.user.role === 'admin' }));
+      res.json(await buildProfile(user, { includeEmail: isSelf || req.user.role === 'admin', includePrivate: isSelf }));
     }),
   );
 
