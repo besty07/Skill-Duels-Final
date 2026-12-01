@@ -24,9 +24,7 @@
     "test:client": "npm test -w client --if-present",
     "test:all": "npm test -w server && npm test -w client --if-present",
     "lint": "npm run lint -w server --if-present && npm run lint -w client --if-present",
-    "lint:client": "npm run lint -w client --if-present",
-    "db:up": "docker compose up -d mongo",
-    "db:down": "docker compose down"
+    "lint:client": "npm run lint -w client --if-present"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

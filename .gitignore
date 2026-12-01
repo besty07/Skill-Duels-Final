@@ -99,6 +99,25 @@ artifacts/
 *.mkv
 !docs/demo-assets/**
 
+# ---- Local-only documents: kept on disk, not committed --------------------------
+/docs/ACCEPTANCE.md
+/docs/ACCESSIBILITY.md
+/docs/ADMIN.md
+/docs/API.md
+/docs/ARCHITECTURE.md
+/docs/CONTENT.md
+/docs/CONTRACT.md
+/docs/DATABASE.md
+/docs/DELIVERY.md
+/docs/DEMO.md
+/docs/GAMEPLAY.md
+/docs/OPERATIONS.md
+/docs/REALTIME.md
+/docs/SECURITY.md
+/docs/TEST_PLAN.md
+/server/README.md
+/client/README.md
+
 # ---- Misc -----------------------------------------------------------------------
 .eslintcache
 .tmp/
