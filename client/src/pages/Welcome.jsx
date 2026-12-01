@@ -24,6 +24,8 @@ export function Welcome() {
   const { user, completeOnboarding } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  // Which way the step content slides in.
+  const [direction, setDirection] = useState('forward');
   const [categoryId, setCategoryId] = useState(ANY);
   const headingRef = useRef(null);
   // Finishing clears the pending flag; this keeps the redirect below from overriding the destination.
@@ -46,6 +48,10 @@ export function Welcome() {
   };
 
   const { title, text } = STEPS[step];
+  const goTo = (next) => {
+    setDirection(next > step ? 'forward' : 'back');
+    setStep(next);
+  };
 
   return (
     <main id="main" className="status-screen" tabIndex={-1}>
@@ -57,27 +63,30 @@ export function Welcome() {
               Step {step + 1} of {STEPS.length}
             </span>
           </div>
-          <h1 ref={headingRef} tabIndex={-1}>
-            {title}
-          </h1>
-          <p className="muted">{text}</p>
+          {/* Keyed by step so each one animates in. */}
+          <div key={step} className={`stack step-panel step-${direction}`}>
+            <h1 ref={headingRef} tabIndex={-1}>
+              {title}
+            </h1>
+            <p className="muted">{text}</p>
 
-          {isLast && (
-            <>
-              <SelectField id="welcome-category" label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} hint={categories.isPending ? 'Loading categories…' : undefined}>
-                <option value={ANY}>Any category</option>
-                {list.map((c) => (
-                  <option key={c.id} value={c.id} disabled={c.questionCount === 0}>
-                    {c.name}
-                    {c.questionCount === 0 ? ' (no questions yet)' : ''}
-                  </option>
-                ))}
-              </SelectField>
-              {categories.isError && !categories.data && (
-                <ErrorState title="Could not load categories" error={categories.error} onRetry={categories.refetch} retrying={categories.isFetching} />
-              )}
-            </>
-          )}
+            {isLast && (
+              <>
+                <SelectField id="welcome-category" label="Category" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} hint={categories.isPending ? 'Loading categories…' : undefined}>
+                  <option value={ANY}>Any category</option>
+                  {list.map((c) => (
+                    <option key={c.id} value={c.id} disabled={c.questionCount === 0}>
+                      {c.name}
+                      {c.questionCount === 0 ? ' (no questions yet)' : ''}
+                    </option>
+                  ))}
+                </SelectField>
+                {categories.isError && !categories.data && (
+                  <ErrorState title="Could not load categories" error={categories.error} onRetry={categories.refetch} retrying={categories.isFetching} />
+                )}
+              </>
+            )}
+          </div>
 
           <div className="row-between welcome-actions">
             <Button variant="ghost" onClick={() => finish('/dashboard')}>
@@ -85,7 +94,7 @@ export function Welcome() {
             </Button>
             <div className="row">
               {step > 0 && (
-                <Button variant="outline" onClick={() => setStep(step - 1)}>
+                <Button variant="outline" onClick={() => goTo(step - 1)}>
                   Back
                 </Button>
               )}
@@ -94,7 +103,7 @@ export function Welcome() {
                   Find my first duel
                 </Button>
               ) : (
-                <Button key="next" variant="primary" onClick={() => setStep(step + 1)}>
+                <Button key="next" variant="primary" onClick={() => goTo(step + 1)}>
                   Next
                 </Button>
               )}

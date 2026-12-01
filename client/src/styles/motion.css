@@ -1,0 +1,109 @@
+/* ------------------------------------------------------------------
+   Motion: entrances, list sequences and press feedback.
+
+   Rules of thumb: short, small distances, and nothing new on the live duel
+   screen. Entrances use `backwards` fill so no transform lingers afterwards
+   and hover effects keep working. Reduced motion is handled in base.css.
+   ------------------------------------------------------------------ */
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes progress-fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes step-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes step-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+/* Page content on navigation --------------------------------------- */
+.page:not(.battle) {
+  animation: enter-up var(--duration-slow) var(--ease-out) backwards;
+}
+
+/* Cards and list rows, one after another --------------------------- */
+:is(.grid-stats, .category-grid, .match-list) > * {
+  animation: enter-up var(--duration-base) var(--ease-out) backwards;
+}
+
+/* Table rows only fade: transforms on rows render unevenly. */
+.leaderboard-table tbody tr {
+  animation: enter-fade var(--duration-base) var(--ease-out) backwards;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(2),
+.leaderboard-table tbody tr:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(3),
+.leaderboard-table tbody tr:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(4),
+.leaderboard-table tbody tr:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(5),
+.leaderboard-table tbody tr:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(6),
+.leaderboard-table tbody tr:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(7),
+.leaderboard-table tbody tr:nth-child(7) {
+  animation-delay: 240ms;
+}
+
+:is(.grid-stats, .category-grid, .match-list) > :nth-child(n + 8),
+.leaderboard-table tbody tr:nth-child(n + 8) {
+  animation-delay: 280ms;
+}
+
+/* Progress bars fill from empty ------------------------------------ */
+.progress-bar {
+  animation: progress-fill var(--duration-slow) var(--ease-out) backwards;
+}
+
+/* Press feedback (not on the duel screen) -------------------------- */
+.btn:active:not(:disabled, [aria-disabled='true']):not(.battle *) {
+  transform: scale(0.97);
+}
+
+/* Welcome steps ----------------------------------------------------- */
+.step-forward {
+  animation: step-from-right var(--duration-slow) var(--ease-out) backwards;
+}
+
+.step-back {
+  animation: step-from-left var(--duration-slow) var(--ease-out) backwards;
+}

@@ -90,6 +90,8 @@ src/
 
 Guards are user-experience only: hiding a page does not authorise anything. The server enforces authentication and the admin role on every API route and socket event.
 
+On screens 1024px and wider the sidebar collapses to an icon rail (remembered per browser); entrance and press animations are in `styles/motion.css` and respect reduced-motion settings.
+
 ## How the client talks to the server
 
 - **Auth.** `POST /api/auth/login|register` → `{ token, user }`. The token is kept in `localStorage` and attached as `Authorization: Bearer <token>` by `api/http.js`. On load the app calls `GET /api/auth/me` to restore the session; a `401` clears the token, while any other failure keeps it and offers a retry. **Sign out** calls `POST /api/auth/logout`, which ends the session on every device.

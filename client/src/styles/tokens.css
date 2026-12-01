@@ -53,6 +53,7 @@
   --content-default: 64rem;
   --content-wide: 80rem;
   --sidebar-width: 15.5rem;
+  --sidebar-rail-width: 4.5rem;
   --header-height: 4rem;
 
   color-scheme: light;

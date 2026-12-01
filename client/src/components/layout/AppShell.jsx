@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { History, LayoutDashboard, LogOut, Menu, Moon, Shield, Sun, Swords, Trophy, Layers, User as UserIcon, X, FolderCog, ListChecks } from 'lucide-react';
+import { History, LayoutDashboard, LogOut, Menu, Moon, Shield, Sun, Swords, Trophy, Layers, User as UserIcon, X, FolderCog, ListChecks, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useSocket } from '@/context/SocketContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -8,6 +8,7 @@ import { Logo } from '@/components/Logo';
 import { Avatar } from '@/components/ui/Primitives';
 import { ConnectionStatus } from '@/components/layout/ConnectionStatus';
 import { formatXp } from '@/lib/rank';
+import { SIDEBAR_KEY, storage } from '@/lib/storage';
 
 const playerNav = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,6 +37,13 @@ export function AppShell({ children }) {
   const navigate = useNavigate();
   const asideRef = useRef(null);
   const openButtonRef = useRef(null);
+  const [collapsed, setCollapsed] = useState(() => storage.get(SIDEBAR_KEY) === 'collapsed');
+  // The icon rail exists only on desktop; the drawer always shows full labels.
+  const rail = collapsed && !drawerMode;
+  const toggleCollapsed = () => {
+    storage.set(SIDEBAR_KEY, collapsed ? 'expanded' : 'collapsed');
+    setCollapsed(!collapsed);
+  };
 
   // Below the desktop breakpoint the sidebar is an off-canvas drawer.
   useEffect(() => {
@@ -45,6 +53,16 @@ export function AppShell({ children }) {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // Rail tooltips are fixed-position, so each needs its control's current height on screen.
+  // The browser does not track that by itself once the sidebar has been scrolled.
+  const placeTooltips = () => {
+    if (!rail) return;
+    asideRef.current?.querySelectorAll('a, button').forEach((control) => {
+      const { top, height } = control.getBoundingClientRect();
+      control.style.setProperty('--tip-y', `${top + height / 2}px`);
+    });
+  };
 
   // Close the drawer on navigation and on Escape.
   useEffect(() => setOpen(false), [location.pathname]);
@@ -83,15 +101,15 @@ export function AppShell({ children }) {
   const inBattle = location.pathname.startsWith('/battle/');
 
   return (
-    <div className="shell">
+    <div className={`shell ${rail ? 'is-collapsed' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
 
       <div className={`sidebar-backdrop ${open ? 'is-open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
 
-      <aside ref={asideRef} className={`sidebar ${open ? 'is-open' : ''}`} id="sidebar" aria-label="Sidebar">
-        <div className="row-between">
+      <aside ref={asideRef} className={`sidebar ${open ? 'is-open' : ''}`} id="sidebar" aria-label="Sidebar" onPointerOver={placeTooltips} onFocus={placeTooltips} onScroll={placeTooltips}>
+        <div className="row-between sidebar-head">
           <Link to="/dashboard" className="sidebar-brand" aria-label="SkillDuels home">
             <Logo size={26} decorative />
             <span className="brand-name">SkillDuels</span>
@@ -99,6 +117,16 @@ export function AppShell({ children }) {
           <button type="button" className="btn btn-ghost btn-icon menu-toggle" onClick={() => setOpen(false)} aria-label="Close menu">
             <X size={18} aria-hidden="true" />
           </button>
+          {!drawerMode && (
+            <button type="button" className="btn btn-ghost btn-icon rail-toggle" onClick={toggleCollapsed} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!rail} aria-controls="sidebar" data-testid="button-collapse-sidebar">
+              {rail ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
+              {rail && (
+                <span className="nav-label" aria-hidden="true">
+                  Expand sidebar
+                </span>
+              )}
+            </button>
+          )}
         </div>
 
         <nav className="sidebar-nav" aria-label="Main">
@@ -106,7 +134,7 @@ export function AppShell({ children }) {
             {playerNav.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} className="nav-link" data-testid={`nav-${label.toLowerCase().replace(/\s+/g, '-')}`}>
                 <Icon size={18} aria-hidden="true" />
-                {label}
+                <span className="nav-label">{label}</span>
                 {to === '/play' && activeMatchId && !inBattle && (
                   <span className="tag tag-primary nav-count">
                     Live<span className="visually-hidden"> — duel in progress</span>
@@ -121,7 +149,7 @@ export function AppShell({ children }) {
               {adminNav.map(({ to, label, icon: Icon, end }) => (
                 <NavLink key={to} to={to} end={end} className="nav-link" data-testid={`nav-admin-${label.toLowerCase()}`}>
                   <Icon size={18} aria-hidden="true" />
-                  {label}
+                  <span className="nav-label">{label}</span>
                 </NavLink>
               ))}
             </div>
@@ -132,7 +160,7 @@ export function AppShell({ children }) {
           {user && (
             <Link to="/profile" className="sidebar-user" aria-label={`Your profile: ${user.username}, ${user.rank.tier}, ${formatXp(user.xp)} XP`}>
               <Avatar name={user.username} tone="primary" />
-              <div className="truncate" style={{ minWidth: 0 }}>
+              <div className="truncate sidebar-user-text" style={{ minWidth: 0 }}>
                 <div className="name truncate" data-testid="text-username">
                   {user.username}
                 </div>
@@ -140,12 +168,19 @@ export function AppShell({ children }) {
                   {user.rank.tier} · {formatXp(user.xp)} XP
                 </div>
               </div>
+              {rail && (
+                <span className="nav-label" aria-hidden="true">
+                  {user.username}
+                </span>
+              )}
             </Link>
           )}
-          <div className="row" style={{ justifyContent: 'space-between' }}>
+          <div className="row sidebar-actions">
             <button type="button" className="btn btn-ghost btn-sm" onClick={toggleTheme} aria-label="Dark theme" aria-pressed={theme === 'dark'} data-testid="button-theme">
               {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-              <span aria-hidden="true">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              <span className="nav-label" aria-hidden="true">
+                {theme === 'dark' ? 'Light' : 'Dark'}
+              </span>
             </button>
             <button
               type="button"
@@ -157,7 +192,7 @@ export function AppShell({ children }) {
               data-testid="button-logout"
             >
               <LogOut size={16} aria-hidden="true" />
-              Sign out
+              <span className="nav-label">Sign out</span>
             </button>
           </div>
         </div>

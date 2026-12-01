@@ -227,6 +227,153 @@
   font-size: var(--text-lg);
 }
 
+.sidebar-actions {
+  justify-content: space-between;
+}
+
+/* Collapsible sidebar (desktop) ------------------------------------- */
+@media (min-width: 1024px) {
+  .shell {
+    transition: grid-template-columns var(--duration-base) var(--ease-in-out);
+  }
+
+  .sidebar {
+    overflow-x: hidden;
+    transition: padding var(--duration-base) var(--ease-in-out);
+  }
+
+  .sidebar .nav-label {
+    white-space: nowrap;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .shell.is-collapsed {
+    grid-template-columns: var(--sidebar-rail-width) 1fr;
+  }
+
+  .shell.is-collapsed .sidebar {
+    /* Above the page, so the name tooltips are not painted underneath it. */
+    z-index: 30;
+    padding-inline: var(--space-3);
+    /* A scrollbar would take most of the rail; it still scrolls by wheel, touch and keyboard. */
+    scrollbar-width: none;
+    /*
+     * Instead, a shadow marks an edge with more to scroll to. The two "local" covers move
+     * with the content and hide each shadow once that end has been reached.
+     */
+    background:
+      linear-gradient(var(--color-surface) 40%, transparent) top / 100% 2.5rem no-repeat local,
+      linear-gradient(transparent, var(--color-surface) 60%) bottom / 100% 2.5rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+        top / 100% 0.875rem no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--color-text) 30%, transparent), transparent)
+        bottom / 100% 0.875rem no-repeat scroll,
+      var(--color-surface);
+  }
+
+  .shell.is-collapsed .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .shell.is-collapsed .sidebar-head {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .shell.is-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .shell.is-collapsed .brand-name,
+  .shell.is-collapsed .sidebar-user-text {
+    display: none;
+  }
+
+  .shell.is-collapsed .nav-link {
+    position: relative;
+    flex-shrink: 0;
+    gap: 0;
+    padding-inline: 0.9375rem 0;
+  }
+
+  /* The admin heading becomes a divider; screen readers still hear it. */
+  .shell.is-collapsed .sidebar-section + .sidebar-section {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .shell.is-collapsed .sidebar-section-title {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  /* A running duel shows as a dot on the Duel icon. */
+  .shell.is-collapsed .nav-link .nav-count {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 0.5rem;
+    height: 0.5rem;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    background: var(--color-primary);
+  }
+
+  .shell.is-collapsed .sidebar-user {
+    justify-content: center;
+    padding: var(--space-1);
+  }
+
+  .shell.is-collapsed .sidebar-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .shell.is-collapsed .sidebar-actions .btn {
+    padding-inline: 0;
+  }
+
+  /* A pressed button must not transform: that would drag its fixed tooltip with it. */
+  .shell.is-collapsed .sidebar .btn:active {
+    transform: none;
+  }
+
+  /*
+   * Names become tooltips beside the rail. `position: fixed` escapes the sidebar's
+   * scroll clipping; AppShell sets `--tip-y` to the middle of the owning control.
+   * No transition here, so nothing flashes while the sidebar is collapsing.
+   */
+  .shell.is-collapsed .sidebar .nav-label {
+    position: fixed;
+    top: var(--tip-y, auto);
+    left: calc(var(--sidebar-rail-width) + var(--space-2));
+    transform: translateY(-50%);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.6;
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .shell.is-collapsed .sidebar :is(a, button):hover > .nav-label,
+  .shell.is-collapsed .sidebar :is(a, button):focus-visible > .nav-label {
+    opacity: 1;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+}
+
 /* Mobile / tablet drawer ------------------------------------------- */
 .sidebar-backdrop {
   display: none;

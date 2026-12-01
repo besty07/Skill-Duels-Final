@@ -36,3 +36,4 @@ export const storage = {
 
 export const TOKEN_KEY = 'skillduels.token';
 export const THEME_KEY = 'skillduels.theme';
+export const SIDEBAR_KEY = 'skillduels.sidebar';
